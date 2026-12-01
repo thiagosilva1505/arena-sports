@@ -322,3 +322,20 @@ html[data-theme="light"] .brand-mark-image{border-radius:5px;box-shadow:0 0 0 1p
 .match-panel[hidden]{display:none}
 .match-panel>h3{font-size:16px;margin:0 0 14px}
 @media(max-width:650px){.match-modal{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.match-modal-content{max-height:calc(100dvh - 82px)}.match-tabs{margin:0 -16px;padding:10px 16px}.match-summary-result{font-size:28px}.match-summary-team{font-size:13px}.match-summary-team .team-logo{width:36px;height:36px}}
+
+/* Jogos: navegação por dia, filtros e favoritos */
+.score-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.day-nav{display:inline-flex;align-items:center;gap:6px}
+.day-nav button,.filter-chip{min-height:36px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.day-nav button:not(:disabled):hover,.filter-chip:hover{border-color:var(--green)}
+.day-nav button:disabled{opacity:.5;cursor:default}
+.day-nav #day-label{min-width:130px;color:var(--green)}
+.day-nav #day-label:disabled{opacity:1}
+.score-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filter-chip[aria-pressed="true"]{background:var(--green-dark);border-color:var(--green);color:var(--green)}
+.score-filters select{min-height:36px;max-width:260px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 10px;font-size:11px}
+.fav-star{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
+.fav-star:hover,.fav-star[aria-pressed="true"]{color:#f5c542}
+html[data-theme="light"] .fav-star:hover,html[data-theme="light"] .fav-star[aria-pressed="true"]{color:#b8860b}
+.score-more{grid-column:1/-1;margin:4px 0 0;text-align:center}
+@media(max-width:650px){.score-controls{flex-direction:column;align-items:stretch}.day-nav{justify-content:space-between}.day-nav #day-label{flex:1}.score-filters select{max-width:none;width:100%}}
