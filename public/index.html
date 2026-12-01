@@ -67,6 +67,18 @@
           <h2>Central de placares <span class="live-badge"><i></i> AO VIVO</span></h2>
         </div>
       </div>
+      <div class="score-controls">
+        <div class="day-nav" role="group" aria-label="Escolher o dia dos jogos">
+          <button type="button" id="day-prev" aria-label="Dia anterior">‹</button>
+          <button type="button" id="day-label">Hoje</button>
+          <button type="button" id="day-next" aria-label="Próximo dia">›</button>
+        </div>
+        <div class="score-filters">
+          <button type="button" class="filter-chip" id="filter-live" aria-pressed="false">● Ao vivo</button>
+          <button type="button" class="filter-chip" id="filter-fav" aria-pressed="false">★ Favoritos</button>
+          <select id="filter-league" aria-label="Filtrar por campeonato"><option value="">Todos os campeonatos</option></select>
+        </div>
+      </div>
       <div class="score-grid" id="score-grid" aria-live="polite">
         <article class="score-card"><strong>Carregando partidas...</strong>
           <p class="demo-notice">Estamos consultando os jogos de hoje.</p>
