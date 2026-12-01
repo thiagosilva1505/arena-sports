@@ -291,18 +291,156 @@ function statusLabel(fixture) {
   if (short === "NS" || short === "TBD") return "AGENDADO";
   return "STATUS: " + (short || "INDEFINIDO");
 }
+// ======================================
+// JOGOS: DIA, FILTROS E TIMES FAVORITOS
+// ======================================
+
+const LIVE_STATUSES = ["1H", "2H", "HT", "BT", "ET", "P", "LIVE"];
+const FIXTURE_DAYS_BACK = 7;
+const FIXTURE_DAYS_AHEAD = 14;
+const FIXTURE_LIST_LIMIT = 30;
+const FIXTURE_FILTERED_LIMIT = 100;
+const dayPrevButton = document.querySelector("#day-prev");
+const dayNextButton = document.querySelector("#day-next");
+const dayLabelButton = document.querySelector("#day-label");
+const filterLiveButton = document.querySelector("#filter-live");
+const filterFavButton = document.querySelector("#filter-fav");
+const filterLeagueSelect = document.querySelector("#filter-league");
+
+const saoPauloToday = () => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+}).format(new Date());
+const shiftDate = (dateText, days) => {
+  const date = new Date(`${dateText}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+const dayDistance = (dateText) =>
+  Math.round((Date.parse(`${dateText}T00:00:00Z`) - Date.parse(`${saoPauloToday()}T00:00:00Z`)) / 86400000);
+
+let selectedDate = saoPauloToday();
+let currentFixtures = [];
+let liveOnly = false;
+let favoritesOnly = false;
+let selectedLeague = "";
+let favoriteTeams = new Set();
+try {
+  favoriteTeams = new Set(JSON.parse(localStorage.getItem("arena-fav-teams") || "[]").map(String));
+} catch {}
+try { localStorage.removeItem("arena-fixtures-cache"); } catch {}
+
+function dayLabelText(dateText) {
+  const reference = new Date(`${dateText}T12:00:00Z`);
+  const short = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(reference);
+  const distance = dayDistance(dateText);
+  if (distance === 0) return `Hoje • ${short}`;
+  if (distance === -1) return `Ontem • ${short}`;
+  if (distance === 1) return `Amanhã • ${short}`;
+  const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" }).format(reference).replace(".", "");
+  return `${weekday} • ${short}`;
+}
+
+function updateDayNav() {
+  if (!dayLabelButton || !dayPrevButton || !dayNextButton) return;
+  const distance = dayDistance(selectedDate);
+  dayLabelButton.textContent = dayLabelText(selectedDate);
+  dayLabelButton.disabled = distance === 0;
+  dayLabelButton.title = distance === 0 ? "" : "Voltar para hoje";
+  dayPrevButton.disabled = distance <= -FIXTURE_DAYS_BACK;
+  dayNextButton.disabled = distance >= FIXTURE_DAYS_AHEAD;
+}
+
+const isLiveFixture = (item) => LIVE_STATUSES.includes(item.fixture?.status?.short);
+const fixtureLeagueKey = (item) => String(item.league?.id ?? item.league?.name ?? "");
+function fixtureLeagueLabel(item) {
+  const league = item.league || {};
+  return `${translateCompetitionName(league)}${league.country ? " • " + translateCompetitionCountry(league.country, league.name) : ""}`;
+}
+const isFavoriteTeam = (team) => Boolean(team?.id) && favoriteTeams.has(String(team.id));
+const isFavoriteFixture = (item) => isFavoriteTeam(item.teams?.home) || isFavoriteTeam(item.teams?.away);
+
+function toggleFavoriteTeam(teamId) {
+  if (!teamId) return;
+  if (favoriteTeams.has(teamId)) favoriteTeams.delete(teamId);
+  else favoriteTeams.add(teamId);
+  try { localStorage.setItem("arena-fav-teams", JSON.stringify([...favoriteTeams])); } catch {}
+  applyFixtureFilters();
+  scoreGrid.querySelector(`.fav-star[data-team-id="${CSS.escape(teamId)}"]`)?.focus();
+}
+
+function updateLeagueOptions(fixtures) {
+  if (!filterLeagueSelect) return;
+  const leagues = new Map();
+  fixtures.forEach((item) => {
+    const key = fixtureLeagueKey(item);
+    if (!key) return;
+    const entry = leagues.get(key) || { label: fixtureLeagueLabel(item), count: 0 };
+    entry.count += 1;
+    leagues.set(key, entry);
+  });
+  if (selectedLeague && !leagues.has(selectedLeague)) selectedLeague = "";
+  filterLeagueSelect.innerHTML = "";
+  filterLeagueSelect.append(new Option(`Todos os campeonatos (${fixtures.length})`, ""));
+  [...leagues.entries()]
+    .sort((a, b) => a[1].label.localeCompare(b[1].label, "pt-BR"))
+    .forEach(([key, entry]) => filterLeagueSelect.append(new Option(`${entry.label} (${entry.count})`, key)));
+  filterLeagueSelect.value = selectedLeague;
+}
+
+function updateFilterButtons() {
+  if (!filterLiveButton || !filterFavButton) return;
+  const liveCount = currentFixtures.filter(isLiveFixture).length;
+  filterLiveButton.textContent = liveCount ? `● Ao vivo (${liveCount})` : "● Ao vivo";
+  filterLiveButton.setAttribute("aria-pressed", String(liveOnly));
+  filterFavButton.textContent = favoriteTeams.size ? `★ Favoritos (${favoriteTeams.size})` : "★ Favoritos";
+  filterFavButton.setAttribute("aria-pressed", String(favoritesOnly));
+}
+
+function applyFixtureFilters() {
+  updateFilterButtons();
+  let list = currentFixtures;
+  if (liveOnly) list = list.filter(isLiveFixture);
+  if (favoritesOnly) list = list.filter(isFavoriteFixture);
+  if (selectedLeague) list = list.filter((item) => fixtureLeagueKey(item) === selectedLeague);
+  drawFixtures(list, liveOnly || favoritesOnly || Boolean(selectedLeague));
+}
+
 function renderFixtures(fixtures) {
-  if (!Array.isArray(fixtures) || fixtures.length === 0) {
-    scoreGrid.innerHTML = '<div class="score-card"><strong>Nenhuma partida encontrada para hoje.</strong><p class="demo-notice">Isso pode acontecer fora dos dias de jogos ou conforme a cobertura do plano da API.</p></div>';
+  currentFixtures = Array.isArray(fixtures) ? fixtures : [];
+  updateLeagueOptions(currentFixtures);
+  applyFixtureFilters();
+}
+
+function emptyFixturesMessage(filtering) {
+  if (favoritesOnly && favoriteTeams.size === 0) {
+    return ["Você ainda não tem times favoritos.", "Toque na ☆ ao lado do nome de um time para acompanhar os jogos dele."];
+  }
+  if (filtering) {
+    return ["Nenhuma partida com esses filtros.", "Ajuste ou desligue os filtros para ver os outros jogos do dia."];
+  }
+  return ["Nenhuma partida encontrada neste dia.", "Isso pode acontecer fora dos dias de jogos ou conforme a cobertura da API."];
+}
+
+function favoriteStar(team, name) {
+  if (!team?.id) return "";
+  const active = isFavoriteTeam(team);
+  const label = `${active ? "Remover dos favoritos" : "Favoritar"}: ${name}`;
+  return `<button class="fav-star" type="button" data-team-id="${escapeHTML(String(team.id))}" aria-pressed="${active}" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}">${active ? "★" : "☆"}</button>`;
+}
+
+function drawFixtures(fixtures, filtering) {
+  if (!fixtures.length) {
+    const [title, text] = emptyFixturesMessage(filtering);
+    scoreGrid.innerHTML = `<div class="score-card"><strong>${title}</strong><p class="demo-notice">${text}</p></div>`;
     return;
   }
-  const orderedFixtures = [...fixtures].sort((a, b) => {
-    const liveStatuses = ["1H", "2H", "HT", "ET", "P", "LIVE"];
-    const aLive = liveStatuses.includes(a.fixture?.status?.short) ? 0 : 1;
-    const bLive = liveStatuses.includes(b.fixture?.status?.short) ? 0 : 1;
-    return aLive - bLive || new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0);
-  });
-  scoreGrid.innerHTML = orderedFixtures.slice(0, 30).map((item) => {
+  const orderedFixtures = [...fixtures].sort((a, b) =>
+    (isFavoriteFixture(b) - isFavoriteFixture(a)) ||
+    (isLiveFixture(b) - isLiveFixture(a)) ||
+    new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0)
+  );
+  const limit = filtering ? FIXTURE_FILTERED_LIMIT : FIXTURE_LIST_LIMIT;
+  const cards = orderedFixtures.slice(0, limit).map((item) => {
     const f = item.fixture || {};
     const teams = item.teams || {};
     const goals = item.goals || {};
@@ -315,23 +453,55 @@ function renderFixtures(fixtures) {
     const awayName = teams.away?.name || "Visitante";
     const matchId = f.id;
     const homeLogo = teams.home?.logo
-      ? `<img class="team-logo" src="${teams.home.logo}" alt="" data-fallback="${homeName.slice(0, 3).toUpperCase()}" loading="lazy" referrerpolicy="no-referrer">`
-      : `<span class="team-icon">${homeName.slice(0, 3).toUpperCase()}</span>`;
+      ? `<img class="team-logo" src="${escapeHTML(teams.home.logo)}" alt="" data-fallback="${escapeHTML(homeName.slice(0, 3).toUpperCase())}" loading="lazy" referrerpolicy="no-referrer">`
+      : `<span class="team-icon">${escapeHTML(homeName.slice(0, 3).toUpperCase())}</span>`;
     const awayLogo = teams.away?.logo
-      ? `<img class="team-logo" src="${teams.away.logo}" alt="" data-fallback="${awayName.slice(0, 3).toUpperCase()}" loading="lazy" referrerpolicy="no-referrer">`
-      : `<span class="team-icon">${awayName.slice(0, 3).toUpperCase()}</span>`;
+      ? `<img class="team-logo" src="${escapeHTML(teams.away.logo)}" alt="" data-fallback="${escapeHTML(awayName.slice(0, 3).toUpperCase())}" loading="lazy" referrerpolicy="no-referrer">`
+      : `<span class="team-icon">${escapeHTML(awayName.slice(0, 3).toUpperCase())}</span>`;
     return `<article class="score-card" data-match-id="${matchId || ""}" data-home-team-id="${teams.home?.id || ""}" data-away-team-id="${teams.away?.id || ""}">
       <div class="score-meta"><span>${escapeHTML(translateCompetitionName(league))}${league.country ? " • " + escapeHTML(translateCompetitionCountry(league.country, league.name)) : ""}</span><span class="status ${live ? "live" : finished ? "" : "scheduled"}">${status}</span></div>
       <div class="match">
-        <div class="team">${homeLogo}<span>${homeName}</span></div>
+        <div class="team">${homeLogo}<span>${escapeHTML(homeName)}</span>${favoriteStar(teams.home, homeName)}</div>
         <strong class="score">${scoreValue(goals.home)} <small>:</small> ${scoreValue(goals.away)}</strong>
-        <div class="team away"><span>${awayName}</span>${awayLogo}</div>
+        <div class="team away">${favoriteStar(teams.away, awayName)}<span>${escapeHTML(awayName)}</span>${awayLogo}</div>
       </div>
       <div class="score-footer"><span>${timeText}</span><span>${escapeHTML(f.venue?.name || "Futebol")}</span></div>
       <button class="match-details-button" type="button" data-match-id="${matchId || ""}" ${matchId ? "" : "disabled"}>＋ Dados da partida</button>
     </article>`;
   }).join("");
+  const hidden = orderedFixtures.length - limit;
+  scoreGrid.innerHTML = cards + (hidden > 0
+    ? `<p class="demo-notice score-more">Mostrando ${limit} de ${orderedFixtures.length} jogos. Use os filtros acima para ver os outros.</p>`
+    : "");
 }
+
+scoreGrid.addEventListener("click", (event) => {
+  const star = event.target.closest(".fav-star");
+  if (star) toggleFavoriteTeam(star.dataset.teamId);
+});
+
+function onDayChanged() {
+  updateDayNav();
+  loadFixtures(false);
+}
+function changeDay(delta) {
+  const next = shiftDate(selectedDate, delta);
+  const distance = dayDistance(next);
+  if (distance < -FIXTURE_DAYS_BACK || distance > FIXTURE_DAYS_AHEAD) return;
+  selectedDate = next;
+  onDayChanged();
+}
+dayPrevButton?.addEventListener("click", () => changeDay(-1));
+dayNextButton?.addEventListener("click", () => changeDay(1));
+dayLabelButton?.addEventListener("click", () => {
+  selectedDate = saoPauloToday();
+  onDayChanged();
+});
+filterLiveButton?.addEventListener("click", () => { liveOnly = !liveOnly; applyFixtureFilters(); });
+filterFavButton?.addEventListener("click", () => { favoritesOnly = !favoritesOnly; applyFixtureFilters(); });
+filterLeagueSelect?.addEventListener("change", () => { selectedLeague = filterLeagueSelect.value; applyFixtureFilters(); });
+updateDayNav();
+updateFilterButtons();
 
 
 
@@ -536,8 +706,22 @@ matchModal?.addEventListener("click", event => {
   if (event.target === matchModal) matchModal.close();
 });
 
+function saveFixturesCache(key, response) {
+  try {
+    const keep = new Set([key, `arena-fixtures-cache:${saoPauloToday()}`]);
+    Object.keys(localStorage)
+      .filter((name) => name.startsWith("arena-fixtures-cache:") && !keep.has(name))
+      .forEach((name) => localStorage.removeItem(name));
+    localStorage.setItem(key, JSON.stringify({ response }));
+  } catch {}
+}
+
+let fixturesRequestId = 0;
 async function loadFixtures(isAutomatic = false) {
   if (document.hidden && isAutomatic) return;
+  const requestId = ++fixturesRequestId;
+  const requestedDate = selectedDate;
+  const cacheKey = `arena-fixtures-cache:${requestedDate}`;
   refreshButton.disabled = true;
   refreshButton.textContent = "Carregando...";
   apiStatus.style.display = "";
@@ -549,35 +733,46 @@ async function loadFixtures(isAutomatic = false) {
   }, 4000);
   try {
     if (!isAutomatic) {
+      let showedCache = false;
       try {
-        const cached = JSON.parse(localStorage.getItem("arena-fixtures-cache") || "null");
-        const todayCacheKey = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-        if (cached?.date === todayCacheKey && Array.isArray(cached.response)) {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (Array.isArray(cached?.response)) {
           renderFixtures(cached.response);
+          showedCache = true;
           apiStatus.textContent = "Exibindo placares recentes enquanto atualizamos os dados...";
         }
       } catch {}
+      if (!showedCache) {
+        currentFixtures = [];
+        updateLeagueOptions([]);
+        updateFilterButtons();
+        scoreGrid.innerHTML = '<div class="score-card"><strong>Carregando partidas...</strong><p class="demo-notice">Estamos consultando os jogos do dia.</p></div>';
+      }
     }
-    const response = await fetch(apiUrl("/api/fixtures"));
+    const response = await fetch(apiUrl(`/api/fixtures?date=${encodeURIComponent(requestedDate)}`));
     const data = await response.json();
+    if (requestId !== fixturesRequestId) return;
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar a API.");
+    if ((data.date || saoPauloToday()) !== requestedDate) {
+      throw new Error("Os jogos deste dia ainda não estão disponíveis. Tente novamente em instantes.");
+    }
     renderFixtures(data.response || []);
-    try {
-      localStorage.setItem("arena-fixtures-cache", JSON.stringify({
-        date: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()),
-        response: data.response || []
-      }));
-    } catch {}
-    const updated = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
+    saveFixturesCache(cacheKey, data.response || []);
     apiStatus.textContent = "";
     apiStatus.style.display = "none";
   } catch (error) {
+    if (requestId !== fixturesRequestId) return;
     apiStatus.style.display = "";
     apiStatus.textContent = `${error.message} Tente atualizar os placares em instantes.`;
+    if (!currentFixtures.length) {
+      scoreGrid.innerHTML = '<div class="score-card"><strong>Não foi possível carregar as partidas.</strong><p class="demo-notice">Use "Atualizar placares" para tentar novamente.</p></div>';
+    }
   } finally {
     clearTimeout(wakeTimer);
-    refreshButton.disabled = false;
-    refreshButton.textContent = "↻ Atualizar placares";
+    if (requestId === fixturesRequestId) {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "↻ Atualizar placares";
+    }
   }
 }
 refreshButton.addEventListener("click", () => loadFixtures(false));
