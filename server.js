@@ -22,6 +22,41 @@ const NEWS_CACHE_TTL = 10 * 60 * 1000;
 let newsCache = { expiresAt: 0, items: [] };
 let fixtureCache = { expiresAt: 0, date: "", response: [] };
 
+app.set("trust proxy", 1);
+
+// Limite simples de requisições por IP para proteger a cota gratuita das APIs.
+const RATE_LIMIT_WINDOW = 60 * 1000;
+const RATE_LIMIT_MAX = 120;
+const rateBuckets = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, bucket] of rateBuckets) if (bucket.resetAt <= now) rateBuckets.delete(ip);
+}, RATE_LIMIT_WINDOW).unref();
+
+function rateLimit(req, res, next) {
+  if (req.method === "OPTIONS" || req.path === "/health") return next();
+  const now = Date.now();
+  let bucket = rateBuckets.get(req.ip);
+  if (!bucket || bucket.resetAt <= now) {
+    bucket = { count: 0, resetAt: now + RATE_LIMIT_WINDOW };
+    rateBuckets.set(req.ip, bucket);
+  }
+  bucket.count += 1;
+  if (bucket.count > RATE_LIMIT_MAX) {
+    res.set("Retry-After", String(Math.ceil((bucket.resetAt - now) / 1000)));
+    return res.status(429).json({ error: "Muitas consultas em pouco tempo. Aguarde um minuto e tente novamente." });
+  }
+  next();
+}
+app.use("/api", rateLimit);
+
+// Mostra ao visitante só mensagens seguras; o detalhe técnico fica no log do servidor.
+function publicError(error, fallback) {
+  console.error(fallback, "-", error?.message);
+  if (error?.status === 429) return "O limite diário de consultas das fontes de dados foi atingido. Tente novamente mais tarde.";
+  return fallback;
+}
+
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && allowedOrigins.has(origin)) {
@@ -310,7 +345,7 @@ app.get("/api/news", async (_req, res) => {
     res.set("Cache-Control", "public, max-age=60");
     res.json({ response: unique, cached: false });
   } catch (error) {
-    res.status(502).json({ error: error.message || "Não foi possível consultar as notícias." });
+    res.status(502).json({ error: publicError(error, "Não foi possível consultar as notícias.") });
   }
 });
 
@@ -372,7 +407,7 @@ app.get("/api/fixtures", async (_req, res) => {
     const response = await refreshTodayFixtures(today);
     res.json({ response, results: response.length, cached: false });
   } catch (error) {
-    res.status(error.status || 500).json({ error: error.message || "Erro interno ao consultar partidas na Highlightly." });
+    res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar partidas na Highlightly.") });
   }
 });
 
@@ -405,7 +440,7 @@ app.get("/api/matches/:matchId/details", async (req, res) => {
     if (matchDetailsCache.size > 300) matchDetailsCache.delete(matchDetailsCache.keys().next().value);
     res.json({ response, cached: false });
   } catch (error) {
-    res.status(error.status || 500).json({ error: error.message || "Não foi possível carregar os dados da partida." });
+    res.status(error.status || 500).json({ error: publicError(error, "Não foi possível carregar os dados da partida.") });
   }
 });
 
@@ -419,7 +454,7 @@ app.get("/api/standings", async (req, res) => {
     const data = await apiFootball("/standings", { league, season });
     res.json(data);
   } catch (error) {
-    res.status(error.status || 500).json({ error: error.message || "Erro interno ao consultar classificação." });
+    res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar classificação.") });
   }
 });
 
@@ -489,7 +524,7 @@ app.get("/api/highlightly/cup-fixtures", async (req, res) => {
     highlightlyCupCache.set(cacheKey, { matches, expiresAt: Date.now() + CUP_FIXTURE_CACHE_TTL });
     res.json({ response: matches, cached: false, leagueId });
   } catch (error) {
-    res.status(error.status || 500).json({ error: error.message || "Erro ao consultar jogos da copa na Highlightly." });
+    res.status(error.status || 500).json({ error: publicError(error, "Erro ao consultar jogos da copa na Highlightly.") });
   }
 });
 
@@ -511,7 +546,7 @@ app.get("/api/highlightly/leagues", async (req, res) => {
 
   } catch (error) {
     res.status(error.status || 500).json({
-      error: error.message || "Erro ao consultar campeonatos na Highlightly."
+      error: publicError(error, "Erro ao consultar campeonatos na Highlightly.")
     });
   }
 });
@@ -536,7 +571,7 @@ app.get("/api/highlightly/standings", async (req, res) => {
 
   } catch (error) {
     res.status(error.status || 500).json({
-      error: error.message || "Erro ao consultar classificação na Highlightly."
+      error: publicError(error, "Erro ao consultar classificação na Highlightly.")
     });
   }
 });
