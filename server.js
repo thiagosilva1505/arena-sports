@@ -17,10 +17,8 @@ const CUP_FIXTURE_CACHE_TTL = 60 * 1000;
 const FIXTURE_CACHE_TTL = 60 * 1000;
 const MATCH_DETAILS_CACHE_TTL = 5 * 60 * 1000;
 const matchDetailsCache = new Map();
-let fixtureRefreshPromise = null;
 const NEWS_CACHE_TTL = 10 * 60 * 1000;
 let newsCache = { expiresAt: 0, items: [] };
-let fixtureCache = { expiresAt: 0, date: "", response: [] };
 
 app.set("trust proxy", 1);
 
@@ -377,35 +375,63 @@ async function fetchTodayFixtures(today) {
   return matches.filter(isAllowedHighlightlyFixture).map(normalizeHighlightlyFixture);
 }
 
-async function refreshTodayFixtures(today) {
-  if (fixtureRefreshPromise) return fixtureRefreshPromise;
-  fixtureRefreshPromise = fetchTodayFixtures(today)
-    .then(response => {
-      fixtureCache = { date: today, response, expiresAt: Date.now() + FIXTURE_CACHE_TTL };
-      return response;
-    })
-    .finally(() => { fixtureRefreshPromise = null; });
-  return fixtureRefreshPromise;
+const FIXTURE_OTHER_DAY_TTL = 10 * 60 * 1000;
+const FIXTURE_DAYS_BACK = 7;
+const FIXTURE_DAYS_AHEAD = 14;
+const FIXTURE_CACHE_MAX_DAYS = 24;
+const fixtureCaches = new Map();
+const fixtureRefreshes = new Map();
+
+function saoPauloDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(date);
 }
 
-app.get("/api/fixtures", async (_req, res) => {
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
-  }).format(new Date());
+function dayOffset(dateText, baseText) {
+  return Math.round((Date.parse(`${dateText}T00:00:00Z`) - Date.parse(`${baseText}T00:00:00Z`)) / 86400000);
+}
 
-  if (fixtureCache.date === today && fixtureCache.response.length) {
-    const cached = fixtureCache.response;
-    if (fixtureCache.expiresAt > Date.now()) {
-      return res.json({ response: cached, results: cached.length, cached: true });
+function refreshFixtures(date, ttl) {
+  if (fixtureRefreshes.has(date)) return fixtureRefreshes.get(date);
+  const promise = fetchTodayFixtures(date)
+    .then(response => {
+      fixtureCaches.delete(date);
+      fixtureCaches.set(date, { response, expiresAt: Date.now() + ttl });
+      while (fixtureCaches.size > FIXTURE_CACHE_MAX_DAYS) fixtureCaches.delete(fixtureCaches.keys().next().value);
+      return response;
+    })
+    .finally(() => { fixtureRefreshes.delete(date); });
+  fixtureRefreshes.set(date, promise);
+  return promise;
+}
+
+app.get("/api/fixtures", async (req, res) => {
+  const today = saoPauloDate();
+  const date = req.query.date === undefined ? today : String(req.query.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+    return res.status(400).json({ error: "Data inválida. Use o formato AAAA-MM-DD." });
+  }
+  const offset = dayOffset(date, today);
+  if (offset < -FIXTURE_DAYS_BACK || offset > FIXTURE_DAYS_AHEAD) {
+    return res.status(400).json({ error: "Data fora do período disponível para consulta." });
+  }
+
+  const ttl = date === today ? FIXTURE_CACHE_TTL : FIXTURE_OTHER_DAY_TTL;
+  const entry = fixtureCaches.get(date);
+  // Hoje, uma lista vazia é consultada de novo; nos outros dias ela também vale pelo tempo do cache.
+  if (entry && (entry.response.length > 0 || date !== today)) {
+    if (entry.expiresAt > Date.now()) {
+      return res.json({ date, response: entry.response, results: entry.response.length, cached: true });
     }
     // Entrega o último resultado imediatamente e atualiza em segundo plano.
-    refreshTodayFixtures(today).catch(error => console.error("Falha ao atualizar placares:", error.message));
-    return res.json({ response: cached, results: cached.length, cached: true, refreshing: true });
+    refreshFixtures(date, ttl).catch(error => console.error("Falha ao atualizar placares:", error.message));
+    return res.json({ date, response: entry.response, results: entry.response.length, cached: true, refreshing: true });
   }
 
   try {
-    const response = await refreshTodayFixtures(today);
-    res.json({ response, results: response.length, cached: false });
+    const response = await refreshFixtures(date, ttl);
+    res.json({ date, response, results: response.length, cached: false });
   } catch (error) {
     res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar partidas na Highlightly.") });
   }
