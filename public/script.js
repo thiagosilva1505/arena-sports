@@ -542,6 +542,11 @@ async function loadFixtures(isAutomatic = false) {
   refreshButton.textContent = "Carregando...";
   apiStatus.style.display = "";
   apiStatus.textContent = "Consultando a Highlightly...";
+  // O servidor gratuito hiberna; avisa o visitante se a resposta demorar.
+  const wakeTimer = setTimeout(() => {
+    apiStatus.style.display = "";
+    apiStatus.textContent = "O servidor está acordando... na primeira visita isso pode levar até 30 segundos.";
+  }, 4000);
   try {
     if (!isAutomatic) {
       try {
@@ -570,6 +575,7 @@ async function loadFixtures(isAutomatic = false) {
     apiStatus.style.display = "";
     apiStatus.textContent = `${error.message} Tente atualizar os placares em instantes.`;
   } finally {
+    clearTimeout(wakeTimer);
     refreshButton.disabled = false;
     refreshButton.textContent = "↻ Atualizar placares";
   }
