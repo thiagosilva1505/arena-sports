@@ -568,7 +568,7 @@ async function loadFixtures(isAutomatic = false) {
     apiStatus.style.display = "none";
   } catch (error) {
     apiStatus.style.display = "";
-    apiStatus.textContent = `${error.message} Confira HIGHLIGHTLY_API_KEY no arquivo .env e se o servidor está rodando.`;
+    apiStatus.textContent = `${error.message} Tente atualizar os placares em instantes.`;
   } finally {
     refreshButton.disabled = false;
     refreshButton.textContent = "↻ Atualizar placares";
@@ -915,8 +915,33 @@ const LEAGUES_SEASON_2026 = new Set([
   "11"   // Sul-Americana
 ]);
 
-async function loadStandings() {
+// Guarda as respostas da classificação no aparelho para exibir na hora e atualizar em seguida.
+const STANDINGS_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
+function readStandingsCache(url) {
+  try {
+    const entry = JSON.parse(localStorage.getItem(`arena-std:${url}`) || "null");
+    if (entry && Date.now() - entry.t < STANDINGS_CACHE_MAX_AGE) return entry.data;
+  } catch {}
+  return null;
+}
+async function standingsFetch(url, fromCache) {
+  if (fromCache) {
+    const data = readStandingsCache(url);
+    if (!data) throw new Error("Sem dados salvos.");
+    return { ok: true, json: async () => data };
+  }
+  const response = await fetch(url);
+  const data = await response.json();
+  if (response.ok) {
+    try { localStorage.setItem(`arena-std:${url}`, JSON.stringify({ t: Date.now(), data })); } catch {}
+  }
+  return { ok: response.ok, json: async () => data };
+}
+
+async function loadStandings(options) {
   if (!standingsBody || !leagueSelect) return;
+  const fromCache = options?.fromCache === true;
+  const quiet = options?.revalidate === true;
 
   const leagueId = leagueSelect.value;
   const highlightlyLeagueId = HIGHLIGHTLY_LEAGUE_IDS[leagueId];
@@ -931,10 +956,11 @@ async function loadStandings() {
     ? String(currentSeason)
     : `${currentSeason}–${String(currentSeason + 1).slice(-2)}`;
 
-  renderChampionshipStatistics(null, seasonLabel, "Consultando os dados do campeonato selecionado...");
+  if (!quiet) standingsBody.dataset.cached = "";
+  if (!quiet) renderChampionshipStatistics(null, seasonLabel, "Consultando os dados do campeonato selecionado...");
   const tableTitle = standingsBody.closest(".table-panel")?.querySelector(".section-heading h2");
   if (tableTitle) tableTitle.textContent = NATIONAL_CUP_IDS.has(leagueId) ? "Fases e partidas" : "Classificação";
-  standingsBody.innerHTML = `
+  if (!quiet) standingsBody.innerHTML = `
     <tr><td colspan="10">Carregando classificação...</td></tr>
   `;
 
@@ -951,20 +977,23 @@ async function loadStandings() {
 
     if (NATIONAL_CUP_IDS.has(leagueId)) {
       standingsStatus.textContent = "Consultando jogos e fases da copa...";
-      const response = await fetch(
-        apiUrl(`/api/highlightly/cup-fixtures?cup=${encodeURIComponent(leagueId)}&season=${seasonHighlightly}`)
+      const response = await standingsFetch(
+        apiUrl(`/api/highlightly/cup-fixtures?cup=${encodeURIComponent(leagueId)}&season=${seasonHighlightly}`),
+        fromCache
       );
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Erro ao consultar as partidas da copa.");
       const fixtures = Array.isArray(data.response) ? data.response : [];
       renderCupFixtures(fixtures);
       renderCupStatistics(fixtures, seasonLabel);
+      standingsBody.dataset.cached = fromCache ? "1" : "";
       standingsStatus.textContent = `Fases e resultados recebidos da Highlightly • ${fixtures.length} partidas na temporada.`;
       return;
     } else if (highlightlyLeagueId) {
       // Consulta Highlightly
-      const response = await fetch(
-        apiUrl(`/api/highlightly/standings?leagueId=${highlightlyLeagueId}&season=${seasonHighlightly}`)
+      const response = await standingsFetch(
+        apiUrl(`/api/highlightly/standings?leagueId=${highlightlyLeagueId}&season=${seasonHighlightly}`),
+        fromCache
       );
 
       const data = await response.json();
@@ -991,8 +1020,9 @@ async function loadStandings() {
 
     } else {
       // Alternativa: API-Football para campeonatos sem correspondência
-      const response = await fetch(
-        apiUrl(`/api/standings?league=${encodeURIComponent(leagueId)}&season=${seasonApiFootball}`)
+      const response = await standingsFetch(
+        apiUrl(`/api/standings?league=${encodeURIComponent(leagueId)}&season=${seasonApiFootball}`),
+        fromCache
       );
 
       const data = await response.json();
@@ -1147,8 +1177,9 @@ async function loadStandings() {
     if (CONTINENTAL_KNOCKOUT_IDS.has(leagueId)) {
       try {
         standingsStatus.textContent = `Classificação recebida • buscando fases eliminatórias na Highlightly...`;
-        const response = await fetch(
-          apiUrl(`/api/highlightly/cup-fixtures?cup=${encodeURIComponent(leagueId)}&season=${seasonHighlightly}`)
+        const response = await standingsFetch(
+          apiUrl(`/api/highlightly/cup-fixtures?cup=${encodeURIComponent(leagueId)}&season=${seasonHighlightly}`),
+          fromCache
         );
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Falha ao consultar as fases eliminatórias.");
@@ -1163,10 +1194,16 @@ async function loadStandings() {
       }
     }
 
+    standingsBody.dataset.cached = fromCache ? "1" : "";
     standingsStatus.textContent =
       `Dados recebidos da ${source} • ${totalTeams} equipes na classificação.${knockoutNote ? ` • ${knockoutNote}` : ""}`;
 
   } catch (error) {
+    if (fromCache) return;
+    if (quiet && standingsBody.dataset.cached === "1") {
+      standingsStatus.textContent = "Exibindo dados salvos; não foi possível atualizar agora.";
+      return;
+    }
     renderChampionshipStatistics(null, seasonLabel, "Estatísticas indisponíveis para este campeonato.");
     standingsBody.innerHTML = `
       <tr>
@@ -1191,5 +1228,11 @@ standingsBody?.addEventListener("error", event => {
   image.replaceWith(fallback);
 }, true);
 
-leagueSelect?.addEventListener("change", loadStandings);
-loadStandings();
+leagueSelect?.addEventListener("change", async () => {
+  await loadStandings({ fromCache: true });
+  loadStandings({ revalidate: true });
+});
+(async () => {
+  await loadStandings({ fromCache: true });
+  loadStandings({ revalidate: true });
+})();
