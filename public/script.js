@@ -250,6 +250,7 @@ function translateCompetitionName(league = {}) {
 
 function translateCompetitionCountry(country, leagueName) {
   if (/uefa/i.test(String(leagueName || ""))) return "Europa";
+  if (/\bafc\b/i.test(String(leagueName || ""))) return "Ásia";
   const countries = {
     "world": "Seleções",
     "international": "Seleções",
