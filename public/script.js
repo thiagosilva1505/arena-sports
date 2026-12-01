@@ -98,10 +98,16 @@ function renderNews(items) {
 async function loadNews() {
   newsStatus.textContent = "Buscando as notícias mais recentes...";
   try {
+    // Mostra imediatamente as últimas notícias salvas no aparelho enquanto o servidor responde.
+    const cached = JSON.parse(localStorage.getItem("arena-news-cache") || "null");
+    if (Array.isArray(cached) && cached.length) renderNews(cached);
+  } catch {}
+  try {
     const response = await fetch(apiUrl("/api/news"));
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Não foi possível carregar as notícias.");
     renderNews(data.response || []);
+    try { localStorage.setItem("arena-news-cache", JSON.stringify(data.response || [])); } catch {}
     newsStatus.textContent = "Notícias reunidas de feeds RSS. Selecione uma matéria para abrir a publicação original.";
   } catch (error) {
     newsStatus.textContent = `${error.message} Atualize a página para tentar novamente.`;
@@ -538,7 +544,7 @@ async function loadFixtures(isAutomatic = false) {
   try {
     if (!isAutomatic) {
       try {
-        const cached = JSON.parse(sessionStorage.getItem("arena-fixtures-cache") || "null");
+        const cached = JSON.parse(localStorage.getItem("arena-fixtures-cache") || "null");
         const todayCacheKey = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
         if (cached?.date === todayCacheKey && Array.isArray(cached.response)) {
           renderFixtures(cached.response);
@@ -551,7 +557,7 @@ async function loadFixtures(isAutomatic = false) {
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar a API.");
     renderFixtures(data.response || []);
     try {
-      sessionStorage.setItem("arena-fixtures-cache", JSON.stringify({
+      localStorage.setItem("arena-fixtures-cache", JSON.stringify({
         date: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()),
         response: data.response || []
       }));
