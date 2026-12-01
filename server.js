@@ -265,51 +265,6 @@ function openGraphImage(html, pageUrl) {
   return "";
 }
 
-async function fetchArticleImage(articleUrl) {
-  try {
-    const url = new URL(articleUrl);
-    if (url.protocol !== "https:" || url.hostname !== "news.google.com") return "";
-    const response = await fetch(url, {
-      headers: { "user-agent": "Mozilla/5.0 (compatible; ArenaSports/1.0)" },
-      signal: AbortSignal.timeout(5000),
-      redirect: "follow"
-    });
-    const finalUrl = new URL(response.url);
-    if (!response.ok || finalUrl.protocol !== "https:" || !response.headers.get("content-type")?.includes("text/html")) return "";
-
-    const reader = response.body?.getReader();
-    if (!reader) return "";
-    const chunks = [];
-    let size = 0;
-    while (size < 160_000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const remaining = 160_000 - size;
-      chunks.push(value.subarray(0, remaining));
-      size += Math.min(value.byteLength, remaining);
-      if (value.byteLength > remaining) break;
-    }
-    await reader.cancel().catch(() => {});
-    const html = new TextDecoder().decode(Buffer.concat(chunks.map(chunk => Buffer.from(chunk))));
-    return openGraphImage(html, finalUrl.href);
-  } catch {
-    return "";
-  }
-}
-
-async function addArticleImages(items) {
-  const targets = items.filter(item => !item.image).slice(0, 12);
-  let next = 0;
-  const workers = Array.from({ length: 4 }, async () => {
-    while (next < targets.length) {
-      const item = targets[next++];
-      item.image = await fetchArticleImage(item.link);
-    }
-  });
-  await Promise.all(workers);
-  return items;
-}
-
 async function fetchNewsFeed(sport, terms) {
   const url = new URL("https://news.google.com/rss/search");
   url.searchParams.set("q", terms);
@@ -333,7 +288,10 @@ async function fetchNewsFeed(sport, terms) {
 }
 
 app.get("/api/news", async (_req, res) => {
-  if (newsCache.expiresAt > Date.now()) return res.json({ response: newsCache.items, cached: true });
+  if (newsCache.expiresAt > Date.now()) {
+    res.set("Cache-Control", "public, max-age=60");
+    return res.json({ response: newsCache.items, cached: true });
+  }
   const feeds = [
     ["Futebol", "futebol Brasil OR Brasileirão"],
     ["Basquete", "basquete Brasil NBA"],
@@ -348,9 +306,9 @@ app.get("/api/news", async (_req, res) => {
       .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
       .slice(0, 30);
     if (!unique.length) throw new Error("Os feeds não retornaram matérias. Tente novamente mais tarde.");
-    const enriched = await addArticleImages(unique);
-    newsCache = { items: enriched, expiresAt: Date.now() + NEWS_CACHE_TTL };
-    res.json({ response: enriched, cached: false });
+    newsCache = { items: unique, expiresAt: Date.now() + NEWS_CACHE_TTL };
+    res.set("Cache-Control", "public, max-age=60");
+    res.json({ response: unique, cached: false });
   } catch (error) {
     res.status(502).json({ error: error.message || "Não foi possível consultar as notícias." });
   }
