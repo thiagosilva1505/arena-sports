@@ -33,6 +33,41 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
+    let installPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      const button = document.querySelector("#install-app");
+      const hint = document.querySelector("#install-hint");
+      if (!button || !hint) return;
+      const say = (text) => { hint.textContent = text; hint.hidden = false; };
+      const installed = () => {
+        button.hidden = true;
+        say("Arena Sports instalado. Procure o ícone na tela inicial.");
+      };
+      if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+        button.hidden = true;
+        say("Você já está usando o app instalado. ✓");
+      }
+      window.addEventListener("appinstalled", installed);
+      button.addEventListener("click", async (event) => {
+        event.preventDefault();
+        if (installPrompt) {
+          const prompt = installPrompt;
+          installPrompt = null;
+          prompt.prompt();
+          try { await prompt.userChoice; } catch {}
+          return;
+        }
+        if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+          say("No iPhone/iPad: toque em Compartilhar (quadrado com seta) e escolha “Adicionar à Tela de Início”.");
+        } else {
+          say("No menu do navegador (⋮), escolha “Instalar app” ou “Adicionar à tela inicial”.");
+        }
+      });
+    });
   </script>
   <script src="script.js" defer></script>
 </head>
@@ -234,8 +269,9 @@
       <div>
         <p class="eyebrow">FIQUE POR DENTRO</p>
         <h2>O esporte não espera.</h2>
-        <p>Esta área poderá receber novidades e alertas esportivos em uma próxima etapa.</p>
-      </div><a href="#inicio" class="button-link">Explorar o portal ↑</a>
+        <p>Instale o app no celular ou no computador e acompanhe notícias e placares direto da tela inicial.</p>
+        <p id="install-hint" aria-live="polite" style="margin-top:8px" hidden></p>
+      </div><a href="#inicio" class="button-link" id="install-app" role="button">Instalar o Arena Sports</a>
     </section>
   </main>
 
