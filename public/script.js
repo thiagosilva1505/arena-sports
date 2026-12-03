@@ -978,9 +978,10 @@ function getClassificationZone(leagueId, rank) {
 
   // Brasileirão Série A
   if (leagueId === "71") {
-    if (pos <= 4) return "zone-direct";
-    if (pos <= 6) return "zone-preliminary";
-    if (pos <= 12) return "zone-secondary";
+    if (pos <= 5) return "zone-direct";
+    if (pos <= 7) return "zone-preliminary";
+    if (pos <= 13) return "zone-secondary";
+    if (pos == 16) return "zone-direct";
     if (pos >= 17) return "zone-relegation";
   }
 
