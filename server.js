@@ -602,46 +602,57 @@ app.get("/api/highlightly/standings", async (req, res) => {
   }
 });
 
-// Artilheiros e líderes de assistências (API-Football), com cache para poupar a cota.
+// Artilheiros e líderes de assistências (dados públicos da ESPN, sem chave), com cache.
+const ESPN_LEAGUE_SLUGS = {
+  71: "bra.1", 72: "bra.2", 73: "bra.copa_do_brazil", 128: "arg.1",
+  13: "conmebol.libertadores", 11: "conmebol.sudamericana",
+  2: "uefa.champions", 3: "uefa.europa", 848: "uefa.europa.conf",
+  39: "eng.1", 40: "eng.2", 45: "eng.fa", 140: "esp.1", 143: "esp.copa_del_rey",
+  135: "ita.1", 137: "ita.coppa_italia", 78: "ger.1", 81: "ger.dfb_pokal",
+  61: "fra.1", 94: "por.1", 203: "tur.1", 307: "ksa.1", 504: "ksa.kings.cup",
+  253: "usa.1", 257: "usa.open"
+};
 const topPlayersCache = new Map();
-const TOP_PLAYERS_TTL = 6 * 60 * 60 * 1000;
+const TOP_PLAYERS_TTL = 3 * 60 * 60 * 1000;
 
-function summarizeTopPlayer(item) {
-  const player = item?.player || {};
-  const stats = Array.isArray(item?.statistics) ? item.statistics[0] || {} : {};
+function summarizeTopPlayer(leader) {
+  const athlete = leader?.athlete || {};
+  const team = athlete.team || {};
+  const logo = Array.isArray(team.logos) ? team.logos[0]?.href : "";
+  const numbers = Object.fromEntries(
+    String(leader?.displayValue || "").split(",").map((part) => {
+      const [label, value] = part.split(":");
+      return [String(label || "").trim().toLowerCase(), Number(value) || 0];
+    })
+  );
   return {
-    id: player.id ?? null,
-    name: player.name || "",
-    photo: player.photo || "",
-    team: stats.team?.name || "",
-    games: Number(stats.games?.appearences ?? 0) || 0,
-    goals: Number(stats.goals?.total ?? 0) || 0,
-    assists: Number(stats.goals?.assists ?? 0) || 0
+    id: athlete.id ?? null,
+    name: athlete.displayName || athlete.shortName || "",
+    photo: logo || "",
+    team: team.displayName || team.name || "",
+    games: numbers.matches || 0,
+    goals: numbers.goals || 0,
+    assists: numbers.assists || 0
   };
 }
 
 app.get("/api/top-players", async (req, res) => {
   try {
     const league = String(req.query.league || "71");
-    const season = String(req.query.season || new Date().getFullYear());
-    if (!/^\d+$/.test(league) || !/^\d{4}$/.test(season)) {
-      return res.status(400).json({ error: "Informe league e season válidos." });
-    }
-    const key = `${league}:${season}`;
-    const cached = topPlayersCache.get(key);
+    if (!/^\d+$/.test(league)) return res.status(400).json({ error: "Informe um campeonato válido." });
+    const slug = ESPN_LEAGUE_SLUGS[league];
+    if (!slug) return res.json({ scorers: [], assists: [] });
+    const cached = topPlayersCache.get(slug);
     if (cached && Date.now() - cached.time < TOP_PLAYERS_TTL) return res.json(cached.data);
-    const [scorers, assists] = await Promise.all([
-      apiFootball("/players/topscorers", { league, season }),
-      apiFootball("/players/topassists", { league, season })
-    ]);
-    const data = {
-      scorers: (scorers.response || []).slice(0, 5).map(summarizeTopPlayer),
-      assists: (assists.response || []).slice(0, 5).map(summarizeTopPlayer)
-    };
-    topPlayersCache.set(key, { time: Date.now(), data });
+    const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/statistics`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json = await response.json();
+    const leaders = (name) => ((json.stats || []).find((item) => item.name === name)?.leaders || []).slice(0, 5).map(summarizeTopPlayer);
+    const data = { scorers: leaders("goalsLeaders"), assists: leaders("assistsLeaders") };
+    topPlayersCache.set(slug, { time: Date.now(), data });
     res.json(data);
   } catch (error) {
-    res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar artilheiros e assistências.") });
+    res.status(error.status || 502).json({ error: publicError(error, "Erro ao consultar artilheiros e assistências.") });
   }
 });
 
