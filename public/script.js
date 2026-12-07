@@ -108,7 +108,7 @@ async function loadNews() {
     if (!response.ok) throw new Error(data.error || "Não foi possível carregar as notícias.");
     renderNews(data.response || []);
     try { localStorage.setItem("arena-news-cache", JSON.stringify(data.response || [])); } catch {}
-    newsStatus.textContent = "Notícias reunidas de feeds RSS. Selecione uma matéria para abrir a publicação original.";
+    newsStatus.textContent = "Selecione uma matéria para abrir a publicação original.";
   } catch (error) {
     newsStatus.textContent = `${error.message} Atualize a página para tentar novamente.`;
     newsCount.textContent = "Feed indisponível";
@@ -405,8 +405,15 @@ function applyFixtureFilters() {
   drawFixtures(list, liveOnly || favoritesOnly || Boolean(selectedLeague));
 }
 
+// Competições que não aparecem na central de placares.
+const HIDDEN_COMPETITIONS = [/\bcaf champions league\b/i, /gulf.*champions league/i, /\bagcff\b/i];
+const isHiddenFixture = (item) => {
+  const name = String(item?.league?.name || "");
+  return HIDDEN_COMPETITIONS.some((pattern) => pattern.test(name));
+};
+
 function renderFixtures(fixtures) {
-  currentFixtures = Array.isArray(fixtures) ? fixtures : [];
+  currentFixtures = Array.isArray(fixtures) ? fixtures.filter((item) => !isHiddenFixture(item)) : [];
   updateLeagueOptions(currentFixtures);
   applyFixtureFilters();
 }
@@ -872,7 +879,7 @@ function renderCupStatistics(fixtures, seasonLabel, message) {
   });
   statsPanel.querySelector(".section-heading h2").textContent = leagueSelect.selectedOptions[0]?.textContent.trim() || "Copa selecionada";
   statsPanel.querySelector(".demo-notice.small").textContent = message ||
-    `Dados da Highlightly • temporada ${seasonLabel} • ${teams.size} equipes`;
+    `Temporada ${seasonLabel} • ${teams.size} equipes`;
 }
 
 function translateCupRound(round) {
@@ -1140,6 +1147,63 @@ async function standingsFetch(url, fromCache) {
   return { ok: response.ok, json: async () => data };
 }
 
+// Artilheiros e líderes de assistências do campeonato selecionado.
+const topPlayersCache = new Map();
+let topPlayersRequest = 0;
+
+function topPlayersBox() {
+  if (!statsPanel) return null;
+  let box = statsPanel.querySelector("#top-players");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "top-players";
+    box.className = "top-players";
+    const note = statsPanel.querySelector(".demo-notice.small");
+    if (note && note.parentNode) note.parentNode.insertBefore(box, note);
+    else statsPanel.appendChild(box);
+  }
+  return box;
+}
+
+function renderTopPlayersList(title, icon, players, field, unit) {
+  const items = players.map((player, index) => `
+      <li>
+        <span class="top-players-rank">${index + 1}</span>
+        ${player.photo ? `<img src="${escapeHTML(player.photo)}" alt="" loading="lazy" width="30" height="30">` : '<span class="top-players-photo"></span>'}
+        <span class="top-players-name"><strong>${escapeHTML(player.name)}</strong><small>${escapeHTML(player.team)}</small></span>
+        <span class="top-players-value">${Number(player[field]) || 0}<small>${unit}</small></span>
+      </li>`).join("");
+  return `<div class="top-players-group">
+    <h3><span aria-hidden="true">${icon}</span> ${title}</h3>
+    ${items ? `<ol>${items}</ol>` : '<p class="top-players-empty">Sem dados para esta temporada.</p>'}
+  </div>`;
+}
+
+async function loadTopPlayers(leagueId, season) {
+  const box = topPlayersBox();
+  if (!box || !leagueId) return;
+  const key = `${leagueId}:${season}`;
+  const request = ++topPlayersRequest;
+  if (topPlayersCache.has(key)) {
+    box.innerHTML = topPlayersCache.get(key);
+    return;
+  }
+  box.innerHTML = '<p class="top-players-empty">Carregando artilheiros e assistências...</p>';
+  try {
+    const response = await fetch(apiUrl(`/api/top-players?league=${encodeURIComponent(leagueId)}&season=${season}`));
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Falha ao consultar artilheiros e assistências.");
+    const html = renderTopPlayersList("Artilheiros", "⚽", data.scorers || [], "goals", " gols") +
+      renderTopPlayersList("Líderes de assistências", "🎯", data.assists || [], "assists", " assist.");
+    topPlayersCache.set(key, html);
+    if (request === topPlayersRequest) box.innerHTML = html;
+  } catch {
+    if (request === topPlayersRequest) {
+      box.innerHTML = '<p class="top-players-empty">Artilheiros e assistências indisponíveis no momento.</p>';
+    }
+  }
+}
+
 async function loadStandings(options) {
   if (!standingsBody || !leagueSelect) return;
   const fromCache = options?.fromCache === true;
@@ -1160,6 +1224,7 @@ async function loadStandings(options) {
 
   if (!quiet) standingsBody.dataset.cached = "";
   if (!quiet) renderChampionshipStatistics(null, seasonLabel, "Consultando os dados do campeonato selecionado...");
+  if (!quiet) loadTopPlayers(leagueId, seasonApiFootball);
   const tableTitle = standingsBody.closest(".table-panel")?.querySelector(".section-heading h2");
   if (tableTitle) tableTitle.textContent = NATIONAL_CUP_IDS.has(leagueId) ? "Fases e partidas" : "Classificação";
   if (!quiet) standingsBody.innerHTML = `
@@ -1189,7 +1254,7 @@ async function loadStandings(options) {
       renderCupFixtures(fixtures);
       renderCupStatistics(fixtures, seasonLabel);
       standingsBody.dataset.cached = fromCache ? "1" : "";
-      standingsStatus.textContent = `Fases e resultados recebidos da Highlightly • ${fixtures.length} partidas na temporada.`;
+      standingsStatus.textContent = `${fixtures.length} partidas na temporada.`;
       return;
     } else if (highlightlyLeagueId) {
       // Consulta Highlightly
@@ -1398,7 +1463,7 @@ async function loadStandings(options) {
 
     standingsBody.dataset.cached = fromCache ? "1" : "";
     standingsStatus.textContent =
-      `Dados recebidos da ${source} • ${totalTeams} equipes na classificação.${knockoutNote ? ` • ${knockoutNote}` : ""}`;
+      `${totalTeams} equipes na classificação.${knockoutNote ? ` • ${knockoutNote}` : ""}`;
 
   } catch (error) {
     if (fromCache) return;
