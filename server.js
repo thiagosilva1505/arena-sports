@@ -602,6 +602,49 @@ app.get("/api/highlightly/standings", async (req, res) => {
   }
 });
 
+// Artilheiros e líderes de assistências (API-Football), com cache para poupar a cota.
+const topPlayersCache = new Map();
+const TOP_PLAYERS_TTL = 6 * 60 * 60 * 1000;
+
+function summarizeTopPlayer(item) {
+  const player = item?.player || {};
+  const stats = Array.isArray(item?.statistics) ? item.statistics[0] || {} : {};
+  return {
+    id: player.id ?? null,
+    name: player.name || "",
+    photo: player.photo || "",
+    team: stats.team?.name || "",
+    games: Number(stats.games?.appearences ?? 0) || 0,
+    goals: Number(stats.goals?.total ?? 0) || 0,
+    assists: Number(stats.goals?.assists ?? 0) || 0
+  };
+}
+
+app.get("/api/top-players", async (req, res) => {
+  try {
+    const league = String(req.query.league || "71");
+    const season = String(req.query.season || new Date().getFullYear());
+    if (!/^\d+$/.test(league) || !/^\d{4}$/.test(season)) {
+      return res.status(400).json({ error: "Informe league e season válidos." });
+    }
+    const key = `${league}:${season}`;
+    const cached = topPlayersCache.get(key);
+    if (cached && Date.now() - cached.time < TOP_PLAYERS_TTL) return res.json(cached.data);
+    const [scorers, assists] = await Promise.all([
+      apiFootball("/players/topscorers", { league, season }),
+      apiFootball("/players/topassists", { league, season })
+    ]);
+    const data = {
+      scorers: (scorers.response || []).slice(0, 5).map(summarizeTopPlayer),
+      assists: (assists.response || []).slice(0, 5).map(summarizeTopPlayer)
+    };
+    topPlayersCache.set(key, { time: Date.now(), data });
+    res.json(data);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar artilheiros e assistências.") });
+  }
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", apiKeyConfigured: Boolean(API_KEY) });
 });
