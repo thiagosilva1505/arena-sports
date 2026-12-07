@@ -600,12 +600,42 @@ function renderMatchGoals(events) {
   }).join('')}</div>`;
 }
 
+// Posições usadas para agrupar a escalação (a API informa em inglês).
+const LINEUP_POSITIONS = [
+  ["goalkeeper", "Goleiro", "Goleiros"],
+  ["defender", "Defensor", "Defensores"],
+  ["midfielder", "Meio-campista", "Meio-campistas"],
+  ["forward", "Atacante", "Atacantes"],
+  ["other", "Outros", "Outros"]
+];
+
+function lineupPositionKey(player) {
+  const value = String(player?.position || "").trim().toLowerCase();
+  if (/goal|keeper|^g$/.test(value)) return "goalkeeper";
+  if (/defen|back|^d$/.test(value)) return "defender";
+  if (/mid|^m$/.test(value)) return "midfielder";
+  if (/forw|attack|strik|wing|^f$/.test(value)) return "forward";
+  return "other";
+}
+
+function renderLineupGroups(players, listClass) {
+  const groups = new Map(LINEUP_POSITIONS.map(([key]) => [key, []]));
+  players.forEach((player) => groups.get(lineupPositionKey(player)).push(player));
+  return LINEUP_POSITIONS
+    .filter(([key]) => groups.get(key).length)
+    .map(([key, singular, plural]) => {
+      const list = groups.get(key);
+      const items = list.map(player => `<li><b>${player.number ?? "–"}</b> ${escapeHTML(player.name || "Jogador")}</li>`).join("");
+      return `<div class="lineup-group"><h6>${list.length === 1 ? singular : plural}</h6><ul class="lineup-list ${listClass}">${items}</ul></div>`;
+    })
+    .join("");
+}
+
 function renderLineupTeam(team, fallbackName) {
   if (!team) return `<section class="lineup-team"><h4>${escapeHTML(fallbackName)}</h4><p class="match-empty">Escalação ainda não divulgada.</p></section>`;
-  const starters = (team.initialLineup || []).flat();
-  const players = starters.map(player => `<li><b>${player.number ?? "–"}</b> ${escapeHTML(player.name || "Jogador")}</li>`).join("");
-  const substitutes = (team.substitutes || []).map(player => `<li><b>${player.number ?? "–"}</b> ${escapeHTML(player.name || "Jogador")}</li>`).join("");
-  return `<section class="lineup-team"><h4>${escapeHTML(team.name || fallbackName)} <small>${escapeHTML(team.formation || "")}</small></h4><h5>Titulares</h5>${players ? `<ol class="lineup-list">${players}</ol>` : '<p class="match-empty">Escalação titular não disponível.</p>'}<h5>Reservas</h5>${substitutes ? `<ul class="lineup-list substitutes-list">${substitutes}</ul>` : '<p class="match-empty">Reservas não disponíveis.</p>'}</section>`;
+  const starters = renderLineupGroups((team.initialLineup || []).flat(), "");
+  const substitutes = renderLineupGroups(team.substitutes || [], "substitutes-list");
+  return `<section class="lineup-team"><h4>${escapeHTML(team.name || fallbackName)} <small>${escapeHTML(team.formation || "")}</small></h4><h5>Titulares</h5>${starters || '<p class="match-empty">Escalação titular não disponível.</p>'}<h5>Reservas</h5>${substitutes || '<p class="match-empty">Reservas não disponíveis.</p>'}</section>`;
 }
 
 async function openMatchDetails(matchId, card) {
