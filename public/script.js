@@ -253,7 +253,6 @@ function translateCompetitionName(league = {}) {
 function translateCompetitionCountry(country, leagueName) {
   if (/uefa/i.test(String(leagueName || ""))) return "Europa";
   if (/\bafc\b/i.test(String(leagueName || ""))) return "Ásia";
-  if (/intercontinental cup/i.test(String(leagueName || ""))) return "FIFA";
   const countries = {
     "world": "Seleções",
     "international": "Seleções",
@@ -417,6 +416,10 @@ const isHiddenFixture = (item) => {
 
 function renderFixtures(fixtures) {
   currentFixtures = Array.isArray(fixtures) ? fixtures.filter((item) => !isHiddenFixture(item)) : [];
+  // A Copa Intercontinental aparece só com o nome, sem o país/região ao lado.
+  currentFixtures = currentFixtures.map((item) => /intercontinental cup/i.test(String(item?.league?.name || ""))
+      ? { ...item, league: { ...item.league, country: "" } }
+      : item);
   updateLeagueOptions(currentFixtures);
   applyFixtureFilters();
 }
