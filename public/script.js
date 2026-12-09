@@ -239,6 +239,8 @@ function translateCompetitionName(league = {}) {
     "world cup - qualification south america": "Eliminatórias da Copa do Mundo - América do Sul",
     "world cup qualification - south america": "Eliminatórias da Copa do Mundo - América do Sul",
     "world cup - qualification intercontinental play-offs": "Repescagem intercontinental da Copa do Mundo",
+    "fifa intercontinental cup": "Copa Intercontinental da FIFA",
+    "intercontinental cup": "Copa Intercontinental da FIFA",
     "copa do brasil": "Copa do Brasil",
     "liga profesional argentina": "Liga Profissional Argentina",
     "super lig": "Campeonato Turco - Süper Lig",
@@ -251,6 +253,7 @@ function translateCompetitionName(league = {}) {
 function translateCompetitionCountry(country, leagueName) {
   if (/uefa/i.test(String(leagueName || ""))) return "Europa";
   if (/\bafc\b/i.test(String(leagueName || ""))) return "Ásia";
+  if (/intercontinental cup/i.test(String(leagueName || ""))) return "FIFA";
   const countries = {
     "world": "Seleções",
     "international": "Seleções",
