@@ -156,7 +156,8 @@ const ALLOWED_HIGHLIGHTLY_COMPETITIONS = [
     "copa america", "concacaf gold cup", "gold cup", "concacaf nations league",
     "world cup - qualification", "world cup qualification",
     "africa cup of nations - qualification", "asian cup - qualification",
-    "concacaf gold cup - qualification", "gold cup qualification", "intercontinental play-offs"
+    "concacaf gold cup - qualification", "gold cup qualification", "intercontinental play-offs",
+    "fifa intercontinental cup", "intercontinental cup"
   ] }
 ];
 
