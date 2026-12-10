@@ -197,6 +197,9 @@ function translateCompetitionName(league = {}) {
     "premier league": "Campeonato Inglês - Premier League",
     "championship": "Campeonato Inglês - Championship",
     "fa cup": "Copa da Inglaterra",
+    "league cup": country === "england" ? "Copa da Liga Inglesa" : league.name,
+    "efl cup": "Copa da Liga Inglesa",
+    "carabao cup": "Copa da Liga Inglesa",
     "la liga": "Campeonato Espanhol - La Liga",
     "copa del rey": "Copa do Rei da Espanha",
     "serie a": country === "italy" ? "Campeonato Italiano - Serie A" : league.name,
@@ -1190,11 +1193,13 @@ const HIGHLIGHTLY_LEAGUE_IDS = {
   "2": 2486,     // Champions League
   "3": 3337,     // Europa League
   "848": 722432, // Conference League
-  "1": 1635      // Copa do Mundo
+  "1": 1635,     // Copa do Mundo
+  "17": 15251    // AFC Champions League (regiões Oeste e Leste)
 };
 
-const NATIONAL_CUP_IDS = new Set(["73", "130", "45", "143", "137", "81", "66", "96", "206", "504", "257"]);
-const CONTINENTAL_KNOCKOUT_IDS = new Set(["13", "11", "2", "3", "848"]);
+// Copas só de mata-mata (sem tabela de pontos): Copa da Liga Inglesa (48) e CONCACAF (16) entram aqui.
+const NATIONAL_CUP_IDS = new Set(["73", "130", "45", "48", "143", "137", "81", "66", "96", "206", "504", "257", "16"]);
+const CONTINENTAL_KNOCKOUT_IDS = new Set(["13", "11", "2", "3", "848", "17"]);
 // Ligas com mata-mata depois da temporada regular (playoffs).
 const LEAGUE_PLAYOFF_IDS = new Set(["253"]);
 
@@ -1208,7 +1213,8 @@ const LEAGUES_SEASON_2026 = new Set([
   "257", // US Open Cup
   "128", // Liga Argentina
   "13",  // Libertadores
-  "11"   // Sul-Americana
+  "11",  // Sul-Americana
+  "16"   // CONCACAF Champions League
 ]);
 
 // Guarda as respostas da classificação no aparelho para exibir na hora e atualizar em seguida.
@@ -1391,7 +1397,7 @@ async function loadStandings(options) {
 
     renderChampionshipStatistics(groups, seasonLabel);
 
-    const showGroupHeaders = ["13", "11", "128", "253"].includes(leagueId);
+    const showGroupHeaders = ["13", "11", "128", "253", "17"].includes(leagueId);
 
     standingsBody.innerHTML = groups.map((group, index) => {
       let groupName = group.name ||
@@ -1411,6 +1417,12 @@ async function loadStandings(options) {
       }
 
       // Padroniza os nomes das conferências da MLS.
+      // AFC Champions League: fase de liga dividida em regiões.
+      if (leagueId === "17") {
+        if (/west/i.test(groupName)) groupName = "Região Oeste";
+        else if (/east/i.test(groupName)) groupName = "Região Leste";
+      }
+
       if (leagueId === "253") {
         if (/eastern/i.test(groupName)) groupName = "Conferência Leste";
         else if (/western/i.test(groupName)) groupName = "Conferência Oeste";
