@@ -940,6 +940,12 @@ function renderCupStatistics(fixtures, seasonLabel, message) {
 
 function translateCupRound(round) {
   return String(round || "Fases e partidas")
+    // Fases dos playoffs da MLS.
+    .replace(/\bwild[- ]?card( round)?\b/gi, "Wild card")
+    .replace(/\b(round one|first round)\b/gi, "Primeira fase")
+    .replace(/\bconference semi[- ]?finals?\b/gi, "Semifinais de conferência")
+    .replace(/\bconference finals?\b/gi, "Finais de conferência")
+    .replace(/\bmls cup( final)?\b/gi, "Final da MLS Cup")
     .replace(/\bsemi[- ]finals?\b/gi, "Semifinais")
     .replace(/\bquarter[- ]finals?\b/gi, "Quartas de final")
     .replace(/\bround of 16\b/gi, "Oitavas de final")
@@ -1027,6 +1033,29 @@ function renderCupFixtures(fixtures, append = false) {
 function isKnockoutRound(round) {
   return /\b(final|semi[- ]finals?|quarter[- ]finals?|round of (2|4|8|16|32|64)|last 16|knockout|play.?offs?)\b/i
     .test(String(round || ""));
+}
+
+// Mata-mata das copas continentais. Jogos de fase eliminatória disputados antes da fase de
+// grupos/liga são classificatórios: a Highlightly chama a 3ª fase preliminar da Libertadores de
+// "Final" e os play-offs classificatórios da Champions/Liga Europa de "Play-offs".
+function continentalKnockoutFixtures(fixtures) {
+  const groupDates = fixtures
+    .filter(item => /\b(group|league) stage\b/i.test(String(item.round || "")))
+    .map(item => Date.parse(item.date || ""))
+    .filter(Number.isFinite);
+  const groupStart = groupDates.length ? Math.min(...groupDates) : null;
+  return fixtures.filter(item => {
+    if (!isKnockoutRound(item.round)) return false;
+    const date = Date.parse(item.date || "");
+    return !(groupStart !== null && Number.isFinite(date) && date < groupStart);
+  });
+}
+
+// Playoffs da MLS: além das fases comuns, wild card, primeira fase, fases de conferência e MLS Cup.
+function isMlsPlayoffRound(round) {
+  const text = String(round || "");
+  if (/regular season/i.test(text)) return false;
+  return isKnockoutRound(text) || /\b(wild[- ]?card|round one|first round|conference|mls cup|best of)\b/i.test(text);
 }
 
 
@@ -1166,6 +1195,8 @@ const HIGHLIGHTLY_LEAGUE_IDS = {
 
 const NATIONAL_CUP_IDS = new Set(["73", "130", "45", "143", "137", "81", "66", "96", "206", "504", "257"]);
 const CONTINENTAL_KNOCKOUT_IDS = new Set(["13", "11", "2", "3", "848"]);
+// Ligas com mata-mata depois da temporada regular (playoffs).
+const LEAGUE_PLAYOFF_IDS = new Set(["253"]);
 
 // Campeonatos que devem exibir somente a temporada atual.
 const LEAGUES_SEASON_2026 = new Set([
@@ -1341,6 +1372,12 @@ async function loadStandings(options) {
         }))
         .filter(group => group.standings.length > 0);
 
+      // MLS: a Highlightly manda a tabela geral junto com as conferências; mostra só as conferências.
+      if (leagueId === "253") {
+        const conferences = groups.filter(group => /conference/i.test(group.name));
+        if (conferences.length) groups = conferences;
+      }
+
       if (groups.length === 0) {
         throw new Error(
           `A Highlightly não retornou classificação para este campeonato na temporada ${seasonLabel}.`);
@@ -1375,12 +1412,8 @@ async function loadStandings(options) {
 
       // Padroniza os nomes das conferências da MLS.
       if (leagueId === "253") {
-        const mlsGroupNames = {
-          "Major League Soccer - Eastern Conference": "Conferência Leste",
-          "Major League Soccer - Western Conference": "Conferência Oeste"
-        };
-
-        groupName = mlsGroupNames[groupName] || groupName;
+        if (/eastern/i.test(groupName)) groupName = "Conferência Leste";
+        else if (/western/i.test(groupName)) groupName = "Conferência Oeste";
       }
 
       const groupHeader = showGroupHeaders
@@ -1457,7 +1490,7 @@ async function loadStandings(options) {
     }).join("");
 
     let knockoutNote = "";
-    if (CONTINENTAL_KNOCKOUT_IDS.has(leagueId)) {
+    if (CONTINENTAL_KNOCKOUT_IDS.has(leagueId) || LEAGUE_PLAYOFF_IDS.has(leagueId)) {
       try {
         standingsStatus.textContent = `Classificação recebida • buscando fases eliminatórias na Highlightly...`;
         const response = await standingsFetch(
@@ -1467,7 +1500,12 @@ async function loadStandings(options) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Falha ao consultar as fases eliminatórias.");
         const fixtures = Array.isArray(data.response) ? data.response : [];
-        const knockoutFixtures = fixtures.filter(item => isKnockoutRound(item.round));
+        const isPlayoffLeague = LEAGUE_PLAYOFF_IDS.has(leagueId);
+        const knockoutFixtures = isPlayoffLeague
+          ? fixtures.filter(item => isMlsPlayoffRound(item.round))
+          : continentalKnockoutFixtures(fixtures);
+        // Na MLS as páginas chegam fora de ordem: ordena por data para as fases ficarem na sequência.
+        if (isPlayoffLeague) knockoutFixtures.sort((a, b) => Date.parse(a.date || 0) - Date.parse(b.date || 0));
         const knockoutCount = renderCupFixtures(knockoutFixtures, true);
         knockoutNote = knockoutCount
           ? `${knockoutCount} partidas de mata-mata`
