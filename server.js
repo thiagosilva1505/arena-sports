@@ -247,7 +247,7 @@ async function apiHighlightly(pathname, params = {}) {
 const ALLOWED_HIGHLIGHTLY_COMPETITIONS = [
   { countries: ["brazil"], names: ["serie a", "serie b", "copa do brasil"] },
   { countries: ["argentina"], names: ["liga profesional", "copa argentina"] },
-  { countries: ["england"], names: ["premier league", "championship", "fa cup"] },
+  { countries: ["england"], names: ["premier league", "championship", "fa cup", "league cup", "efl cup", "carabao cup"] },
   { countries: ["spain"], names: ["la liga", "copa del rey"] },
   { countries: ["italy"], names: ["serie a", "coppa italia"] },
   { countries: ["germany"], names: ["bundesliga", "dfb-pokal", "dfb pokal"] },
@@ -274,6 +274,10 @@ const ALLOWED_HIGHLIGHTLY_COMPETITIONS = [
   ] }
 ];
 
+// Campeonatos que aparecem só na tabela, não nos placares (o nome contém "champions league",
+// que a lista acima aceita para a Liga dos Campeões da UEFA).
+const SCOREBOARD_EXCLUDED_COMPETITIONS = ["afc champions league", "concacaf champions league", "concacaf champions cup"];
+
 function normalizeProviderLabel(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
@@ -289,6 +293,7 @@ function isAllowedHighlightlyFixture(match) {
     normalizeProviderLabel(match.awayTeam?.name || match.awayTeam?.fullName)
   ];
   if (fixtureLabels.some(label => youthCompetitionPattern.test(label))) return false;
+  if (SCOREBOARD_EXCLUDED_COMPETITIONS.some(name => leagueName.includes(name))) return false;
   return ALLOWED_HIGHLIGHTLY_COMPETITIONS.some(group => {
     const countryMatches = group.countries.includes(countryName)
       || (group.countries.includes("world") && countryName === "international");
@@ -343,6 +348,9 @@ const HIGHLIGHTLY_KNOCKOUT_COMPETITIONS = {
   206: { name: "Turkish Cup", aliases: ["Turkish Cup", "Türkiye Kupası", "Turkiye Kupasi"], country: "Turkey" },
   504: { name: "King's Cup", aliases: ["King's Cup", "Kings Cup"], country: "Saudi Arabia" },
   257: { name: "US Open Cup", aliases: ["US Open Cup"], country: "USA" },
+  48: { name: "League Cup", aliases: ["League Cup", "EFL Cup", "Carabao Cup"], country: "England", knownId: 41632 },
+  16: { name: "CONCACAF Champions League", aliases: ["CONCACAF Champions League", "CONCACAF Champions Cup"], country: "World", knownId: 14400 },
+  17: { name: "AFC Champions League", aliases: ["AFC Champions League", "AFC Champions League Elite"], country: "World", knownId: 15251 },
   // MLS: os playoffs vêm na mesma liga da temporada regular (~500 jogos). Busca a 1ª página e as
   // 2 últimas, onde ficam os jogos do mata-mata, em vez de percorrer a temporada inteira.
   253: { name: "MLS", aliases: ["Major League Soccer"], country: "USA", knownId: 216087, tailPages: 2 },
@@ -744,6 +752,7 @@ const ESPN_LEAGUE_SLUGS = {
   39: "eng.1", 40: "eng.2", 45: "eng.fa", 140: "esp.1", 143: "esp.copa_del_rey",
   135: "ita.1", 137: "ita.coppa_italia", 78: "ger.1", 81: "ger.dfb_pokal",
   61: "fra.1", 94: "por.1", 203: "tur.1", 307: "ksa.1", 504: "ksa.kings.cup",
+  48: "eng.league_cup", 16: "concacaf.champions", 17: "afc.champions",
   253: "usa.1", 257: "usa.open"
 };
 const topPlayersCache = new Map();
