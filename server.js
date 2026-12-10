@@ -12,11 +12,6 @@ const API_KEY = process.env.API_FOOTBALL_KEY;
 const API_BASE = "https://v3.football.api-sports.io";
 const HIGHLIGHTLY_API_KEY = process.env.HIGHLIGHTLY_API_KEY;
 const HIGHLIGHTLY_BASE = "https://soccer.highlightly.net";
-const highlightlyCupCache = new Map();
-const CUP_FIXTURE_CACHE_TTL = 60 * 1000;
-const FIXTURE_CACHE_TTL = 60 * 1000;
-const MATCH_DETAILS_CACHE_TTL = 5 * 60 * 1000;
-const matchDetailsCache = new Map();
 const NEWS_CACHE_TTL = 10 * 60 * 1000;
 let newsCache = { expiresAt: 0, items: [] };
 
@@ -55,6 +50,150 @@ function publicError(error, fallback) {
   return fallback;
 }
 
+// ======================================
+// COTA DIÁRIA DAS APIS E CACHE CENTRAL
+// ======================================
+// Highlightly e API-Football têm 100 consultas por dia no plano gratuito, zeradas à meia-noite UTC.
+// O servidor conta as consultas, lê a cota restante nos cabeçalhos das respostas e
+// espaça as atualizações para a cota durar até a virada do dia.
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const QUOTA_RESERVE = Number(process.env.QUOTA_RESERVE || 10);
+// Quanto mais rápido que o ritmo uniforme a cota pode ser gasta (o site não tem visitas o dia todo).
+const QUOTA_BURST = Number(process.env.QUOTA_BURST || 3);
+const quotas = {
+  highlightly: { name: "Highlightly", dailyLimit: Number(process.env.HIGHLIGHTLY_DAILY_LIMIT || 100) },
+  apiFootball: { name: "API-Football", dailyLimit: Number(process.env.API_FOOTBALL_DAILY_LIMIT || 100) }
+};
+
+function utcDay() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function msUntilQuotaReset() {
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now.getTime();
+}
+
+function quotaState(provider) {
+  const quota = quotas[provider];
+  const today = utcDay();
+  if (quota.day !== today) Object.assign(quota, { day: today, used: 0, remaining: null, updatedAt: null });
+  return quota;
+}
+
+function quotaRemaining(provider) {
+  const quota = quotaState(provider);
+  return quota.remaining ?? Math.max(quota.dailyLimit - quota.used, 0);
+}
+
+function readHeaderNumber(headers, names) {
+  for (const name of names) {
+    const value = headers?.get?.(name);
+    if (value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))) return Number(value);
+  }
+  return null;
+}
+
+function registerApiCall(provider, response) {
+  const quota = quotaState(provider);
+  quota.used += 1;
+  quota.updatedAt = new Date().toISOString();
+  const remaining = readHeaderNumber(response?.headers, ["x-ratelimit-requests-remaining", "x-requests-remaining"]);
+  const limit = readHeaderNumber(response?.headers, ["x-ratelimit-requests-limit", "x-requests-limit"]);
+  if (limit && limit > 0) quota.dailyLimit = limit;
+  if (remaining !== null) quota.remaining = remaining;
+  if (response?.status === 429) quota.remaining = 0;
+}
+
+// Intervalo mínimo entre atualizações para a cota restante durar até a meia-noite UTC.
+// Ex.: 90 consultas livres e 24 h pela frente -> uma atualização a cada ~5 min no máximo.
+function quotaPacing(provider) {
+  const usable = quotaRemaining(provider) - QUOTA_RESERVE;
+  if (usable <= 0) return Infinity;
+  return msUntilQuotaReset() / usable / QUOTA_BURST;
+}
+
+function quotaError(provider) {
+  const error = new Error(`Cota diária da ${quotas[provider].name} esgotada.`);
+  error.status = 429;
+  return error;
+}
+
+const dataCache = new Map();
+const dataRefreshes = new Map();
+const DATA_CACHE_MAX_ENTRIES = 400;
+
+function saveCacheEntry(key, data) {
+  dataCache.delete(key);
+  dataCache.set(key, { data, savedAt: Date.now() });
+  while (dataCache.size > DATA_CACHE_MAX_ENTRIES) dataCache.delete(dataCache.keys().next().value);
+}
+
+function refreshCacheEntry(key, provider, loader) {
+  if (dataRefreshes.has(key)) return dataRefreshes.get(key);
+  if (quotaRemaining(provider) <= 0) return Promise.reject(quotaError(provider));
+  const promise = loader()
+    .then((data) => { saveCacheEntry(key, data); return data; })
+    .catch((error) => {
+      // Marca a falha no dado salvo, para as próximas respostas avisarem que ele está desatualizado.
+      const entry = dataCache.get(key);
+      if (entry) Object.assign(entry, { failedAt: Date.now(), failReason: error.status === 429 ? "quota" : "error" });
+      throw error;
+    })
+    .finally(() => dataRefreshes.delete(key));
+  dataRefreshes.set(key, promise);
+  return promise;
+}
+
+// Busca com cache: devolve o dado salvo enquanto ele valer; ao vencer, entrega o salvo e atualiza
+// em segundo plano (background) ou espera a nova consulta. Se a API falhar ou a cota acabar,
+// devolve o último dado salvo com a hora em que foi obtido (stale).
+// ttl pode ser um número ou uma função que recebe o dado salvo.
+async function cachedFetch(key, provider, ttl, loader, { background = false } = {}) {
+  const entry = dataCache.get(key);
+  const meta = (item, extra) => ({ data: item.data, savedAt: new Date(item.savedAt).toISOString(), ...extra });
+  if (entry) {
+    const baseTtl = typeof ttl === "function" ? ttl(entry.data) : ttl;
+    const age = Date.now() - entry.savedAt;
+    const pacing = quotaPacing(provider);
+    if (age < Math.max(baseTtl, pacing === Infinity ? 0 : pacing)) {
+      return meta(entry, { cached: true, stale: false });
+    }
+    if (quotaRemaining(provider) <= QUOTA_RESERVE) {
+      return meta(entry, { cached: true, stale: true, reason: "quota" });
+    }
+    // Falhou há menos de 1 minuto: não tenta de novo agora e avisa que o dado é antigo.
+    if (entry.failedAt && Date.now() - entry.failedAt < MINUTE) {
+      return meta(entry, { cached: true, stale: true, reason: entry.failReason });
+    }
+    if (background) {
+      refreshCacheEntry(key, provider, loader).catch((error) => console.error(`Falha ao atualizar ${key}:`, error.message));
+      return meta(entry, { cached: true, stale: false, refreshing: true });
+    }
+  }
+  try {
+    const data = await refreshCacheEntry(key, provider, loader);
+    return { data, savedAt: new Date().toISOString(), cached: false, stale: false };
+  } catch (error) {
+    if (entry) {
+      console.error(`Usando dado salvo de ${key}:`, error.message);
+      return meta(entry, { cached: true, stale: true, reason: error.status === 429 ? "quota" : "error" });
+    }
+    throw error;
+  }
+}
+
+function cacheInfo(result) {
+  const info = { cached: result.cached, stale: result.stale, savedAt: result.savedAt };
+  if (result.refreshing) info.refreshing = true;
+  if (result.reason) info.reason = result.reason;
+  return info;
+}
+
+const LIVE_STATUSES = new Set(["1H", "2H", "HT", "BT", "ET", "P", "LIVE", "INT"]);
+const FINISHED_STATUSES = new Set(["FT", "AET", "PEN", "CANC", "ABD", "AWD", "PST"]);
+
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && allowedOrigins.has(origin)) {
@@ -83,11 +222,15 @@ async function apiFootball(pathname, params = {}) {
     method: "GET",
     headers: { "x-apisports-key": API_KEY }
   });
+  registerApiCall("apiFootball", response);
   const data = await response.json();
   if (!response.ok || (data.errors && Object.keys(data.errors).length > 0)) {
     const detail = data.message || JSON.stringify(data.errors) || `HTTP ${response.status}`;
     const error = new Error(`A API esportiva retornou um erro: ${detail}`);
-    error.status = response.status === 429 ? 429 : 502;
+    // No limite diário a API-Football responde 200 com errors.requests preenchido.
+    const quotaHit = response.status === 429 || Boolean(data.errors?.requests || data.errors?.rateLimit);
+    if (quotaHit) quotas.apiFootball.remaining = 0;
+    error.status = quotaHit ? 429 : 502;
     throw error;
   }
   return data;
@@ -115,6 +258,7 @@ async function apiHighlightly(pathname, params = {}) {
     },
     signal: AbortSignal.timeout(10000)
   });
+  registerApiCall("highlightly", response);
 
   const data = await response.json();
 
@@ -376,12 +520,8 @@ async function fetchTodayFixtures(today) {
   return matches.filter(isAllowedHighlightlyFixture).map(normalizeHighlightlyFixture);
 }
 
-const FIXTURE_OTHER_DAY_TTL = 10 * 60 * 1000;
 const FIXTURE_DAYS_BACK = 7;
 const FIXTURE_DAYS_AHEAD = 14;
-const FIXTURE_CACHE_MAX_DAYS = 24;
-const fixtureCaches = new Map();
-const fixtureRefreshes = new Map();
 
 function saoPauloDate(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -393,18 +533,21 @@ function dayOffset(dateText, baseText) {
   return Math.round((Date.parse(`${dateText}T00:00:00Z`) - Date.parse(`${baseText}T00:00:00Z`)) / 86400000);
 }
 
-function refreshFixtures(date, ttl) {
-  if (fixtureRefreshes.has(date)) return fixtureRefreshes.get(date);
-  const promise = fetchTodayFixtures(date)
-    .then(response => {
-      fixtureCaches.delete(date);
-      fixtureCaches.set(date, { response, expiresAt: Date.now() + ttl });
-      while (fixtureCaches.size > FIXTURE_CACHE_MAX_DAYS) fixtureCaches.delete(fixtureCaches.keys().next().value);
-      return response;
-    })
-    .finally(() => { fixtureRefreshes.delete(date); });
-  fixtureRefreshes.set(date, promise);
-  return promise;
+// Tempo de cache dos placares conforme o que está acontecendo:
+// jogo ao vivo 1 min; jogo começando em até 15 min 3 min; resto do dia sem jogo ao vivo 20 min;
+// dias passados 6 h; dias futuros 30 min. A cota restante pode espaçar ainda mais (quotaPacing).
+function fixturesTtl(fixtures, offset) {
+  const now = Date.now();
+  if (fixtures.some((item) => LIVE_STATUSES.has(item.fixture?.status?.short))) return MINUTE;
+  if (offset < 0) return 6 * HOUR;
+  if (offset > 0) return 30 * MINUTE;
+  const startingSoon = fixtures.some((item) => {
+    if (FINISHED_STATUSES.has(item.fixture?.status?.short)) return false;
+    const start = Date.parse(item.fixture?.date || "");
+    return Number.isFinite(start) && start - now < 15 * MINUTE && now - start < 30 * MINUTE;
+  });
+  if (startingSoon) return 3 * MINUTE;
+  return fixtures.length ? 20 * MINUTE : 10 * MINUTE;
 }
 
 app.get("/api/fixtures", async (req, res) => {
@@ -418,54 +561,64 @@ app.get("/api/fixtures", async (req, res) => {
     return res.status(400).json({ error: "Data fora do período disponível para consulta." });
   }
 
-  const ttl = date === today ? FIXTURE_CACHE_TTL : FIXTURE_OTHER_DAY_TTL;
-  const entry = fixtureCaches.get(date);
-  // Hoje, uma lista vazia é consultada de novo; nos outros dias ela também vale pelo tempo do cache.
-  if (entry && (entry.response.length > 0 || date !== today)) {
-    if (entry.expiresAt > Date.now()) {
-      return res.json({ date, response: entry.response, results: entry.response.length, cached: true });
-    }
-    // Entrega o último resultado imediatamente e atualiza em segundo plano.
-    refreshFixtures(date, ttl).catch(error => console.error("Falha ao atualizar placares:", error.message));
-    return res.json({ date, response: entry.response, results: entry.response.length, cached: true, refreshing: true });
-  }
-
   try {
-    const response = await refreshFixtures(date, ttl);
-    res.json({ date, response, results: response.length, cached: false });
+    const result = await cachedFetch(
+      `fixtures:${date}`,
+      "highlightly",
+      (fixtures) => fixturesTtl(fixtures, offset),
+      () => fetchTodayFixtures(date),
+      { background: true }
+    );
+    res.json({ date, response: result.data, results: result.data.length, ...cacheInfo(result) });
   } catch (error) {
     res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar partidas na Highlightly.") });
   }
 });
 
+// Situação de uma partida a partir dos placares já salvos (para decidir o cache dos detalhes).
+function savedFixtureStatus(matchId) {
+  for (const [key, entry] of dataCache) {
+    if (!key.startsWith("fixtures:")) continue;
+    const found = entry.data.find((item) => String(item.fixture?.id) === matchId);
+    if (found) return found.fixture?.status?.short || null;
+  }
+  return null;
+}
+
 app.get("/api/matches/:matchId/details", async (req, res) => {
   const matchId = String(req.params.matchId || "");
   if (!/^\d+$/.test(matchId)) return res.status(400).json({ error: "ID de partida inválido." });
 
-  const cached = matchDetailsCache.get(matchId);
-  if (cached && cached.expiresAt > Date.now()) {
-    return res.json({ response: cached.response, cached: true });
-  }
+  // Cada abertura de detalhes gasta 3 consultas; partida encerrada quase não muda.
+  const detailsTtl = () => {
+    const status = savedFixtureStatus(matchId);
+    if (LIVE_STATUSES.has(status)) return 2 * MINUTE;
+    if (FINISHED_STATUSES.has(status)) return 12 * HOUR;
+    return 15 * MINUTE;
+  };
 
   try {
-    const [statisticsResult, lineupsResult, eventsResult] = await Promise.allSettled([
-      apiHighlightly(`/statistics/${matchId}`),
-      apiHighlightly(`/lineups/${matchId}`),
-      apiHighlightly(`/events/${matchId}`)
-    ]);
-    const response = {
-      statistics: statisticsResult.status === "fulfilled" ? statisticsResult.value : null,
-      lineups: lineupsResult.status === "fulfilled" ? lineupsResult.value : null,
-      events: eventsResult.status === "fulfilled" ? eventsResult.value : null,
-      errors: {
-        statistics: statisticsResult.status === "rejected" ? statisticsResult.reason.message : null,
-        lineups: lineupsResult.status === "rejected" ? lineupsResult.reason.message : null,
-        events: eventsResult.status === "rejected" ? eventsResult.reason.message : null
-      }
-    };
-    matchDetailsCache.set(matchId, { response, expiresAt: Date.now() + MATCH_DETAILS_CACHE_TTL });
-    if (matchDetailsCache.size > 300) matchDetailsCache.delete(matchDetailsCache.keys().next().value);
-    res.json({ response, cached: false });
+    const result = await cachedFetch(`details:${matchId}`, "highlightly", detailsTtl, async () => {
+      const [statisticsResult, lineupsResult, eventsResult] = await Promise.allSettled([
+        apiHighlightly(`/statistics/${matchId}`),
+        apiHighlightly(`/lineups/${matchId}`),
+        apiHighlightly(`/events/${matchId}`)
+      ]);
+      const results = [statisticsResult, lineupsResult, eventsResult];
+      const quotaHit = results.find((item) => item.status === "rejected" && item.reason?.status === 429);
+      if (quotaHit) throw quotaHit.reason;
+      return {
+        statistics: statisticsResult.status === "fulfilled" ? statisticsResult.value : null,
+        lineups: lineupsResult.status === "fulfilled" ? lineupsResult.value : null,
+        events: eventsResult.status === "fulfilled" ? eventsResult.value : null,
+        errors: {
+          statistics: statisticsResult.status === "rejected" ? statisticsResult.reason.message : null,
+          lineups: lineupsResult.status === "rejected" ? lineupsResult.reason.message : null,
+          events: eventsResult.status === "rejected" ? eventsResult.reason.message : null
+        }
+      };
+    });
+    res.json({ response: result.data, ...cacheInfo(result) });
   } catch (error) {
     res.status(error.status || 500).json({ error: publicError(error, "Não foi possível carregar os dados da partida.") });
   }
@@ -478,8 +631,10 @@ app.get("/api/standings", async (req, res) => {
     if (!/^\d+$/.test(league) || !/^\d{4}$/.test(season)) {
       return res.status(400).json({ error: "Informe league e season válidos." });
     }
-    const data = await apiFootball("/standings", { league, season });
-    res.json(data);
+    // A tabela só muda depois dos jogos: 1 hora de cache.
+    const result = await cachedFetch(`standings:${league}:${season}`, "apiFootball", HOUR,
+      () => apiFootball("/standings", { league, season }));
+    res.json({ ...result.data, ...cacheInfo(result) });
   } catch (error) {
     res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar classificação.") });
   }
@@ -493,12 +648,27 @@ app.get("/api/highlightly/cup-fixtures", async (req, res) => {
     return res.status(400).json({ error: "Informe uma copa e temporada validas." });
   }
 
-  const cacheKey = `${cupKey}:${season}`;
-  const cached = highlightlyCupCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) return res.json({ response: cached.matches, cached: true });
+  // Jogos da copa: 2 min com jogo ao vivo, 30 min no resto do tempo.
+  const cupTtl = (saved) => (saved.matches || []).some((match) => LIVE_STATUSES.has(
+    normalizeHighlightlyFixture(match).fixture.status.short)) ? 2 * MINUTE : 30 * MINUTE;
 
   try {
-    let leagueId = cup.knownId;
+    const result = await cachedFetch(`cup:${cupKey}:${season}`, "highlightly", cupTtl, () => loadCupFixtures(cup, season));
+    if (result.data.notFound) {
+      return res.status(404).json({ error: `A Highlightly nao encontrou ${cup.name} na temporada ${season}.` });
+    }
+    res.json({ response: result.data.matches, leagueId: result.data.leagueId, ...cacheInfo(result) });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: publicError(error, "Erro ao consultar jogos da copa na Highlightly.") });
+  }
+});
+
+// O id de cada copa na Highlightly não muda na temporada: fica guardado enquanto o servidor estiver ligado.
+const cupLeagueIds = new Map();
+
+async function loadCupFixtures(cup, season) {
+  {
+    let leagueId = cup.knownId || cupLeagueIds.get(`${cup.name}:${season}`);
     if (!leagueId) {
       let catalog = await apiHighlightly("/leagues", {
         season,
@@ -522,10 +692,9 @@ app.get("/api/highlightly/cup-fixtures", async (req, res) => {
         leagues = catalog.data || catalog.response || [];
         match = leagues.find(item => aliases.includes(normalize(item.name)));
       }
-      if (!match) {
-        return res.status(404).json({ error: `A Highlightly nao encontrou ${cup.name} na temporada ${season}.` });
-      }
+      if (!match) return { notFound: true, matches: [] };
       leagueId = match.id;
+      cupLeagueIds.set(`${cup.name}:${season}`, leagueId);
     }
 
     const matches = [];
@@ -548,12 +717,9 @@ app.get("/api/highlightly/cup-fixtures", async (req, res) => {
       hasMore = batch.length > 0;
     } while (hasMore && offset < totalCount && offset < 300);
 
-    highlightlyCupCache.set(cacheKey, { matches, expiresAt: Date.now() + CUP_FIXTURE_CACHE_TTL });
-    res.json({ response: matches, cached: false, leagueId });
-  } catch (error) {
-    res.status(error.status || 500).json({ error: publicError(error, "Erro ao consultar jogos da copa na Highlightly.") });
+    return { matches, leagueId };
   }
-});
+}
 
 app.get("/api/highlightly/leagues", async (req, res) => {
   try {
@@ -562,14 +728,11 @@ app.get("/api/highlightly/leagues", async (req, res) => {
     const offset = Number(req.query.offset || 0);
     const limit = Number(req.query.limit || 100);
 
-    const data = await apiHighlightly("/leagues", {
-      season,
-      leagueName,
-      offset,
-      limit
-    });
+    // Lista de campeonatos quase não muda: 24 horas de cache.
+    const result = await cachedFetch(`leagues:${season}:${leagueName}:${offset}:${limit}`, "highlightly", 24 * HOUR,
+      () => apiHighlightly("/leagues", { season, leagueName, offset, limit }));
 
-    res.json(data);
+    res.json({ ...result.data, ...cacheInfo(result) });
 
   } catch (error) {
     res.status(error.status || 500).json({
@@ -589,12 +752,11 @@ app.get("/api/highlightly/standings", async (req, res) => {
       });
     }
 
-    const data = await apiHighlightly("/standings", {
-      leagueId,
-      season
-    });
+    // A tabela só muda depois dos jogos: 1 hora de cache.
+    const result = await cachedFetch(`hl-standings:${leagueId}:${season}`, "highlightly", HOUR,
+      () => apiHighlightly("/standings", { leagueId, season }));
 
-    res.json(data);
+    res.json({ ...result.data, ...cacheInfo(result) });
 
   } catch (error) {
     res.status(error.status || 500).json({
@@ -659,6 +821,23 @@ app.get("/api/top-players", async (req, res) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", apiKeyConfigured: Boolean(API_KEY) });
+});
+
+// Uso da cota do dia (desde que o servidor iniciou; zera à meia-noite UTC).
+app.get("/api/quota", (_req, res) => {
+  const report = {};
+  for (const provider of Object.keys(quotas)) {
+    const quota = quotaState(provider);
+    report[provider] = {
+      name: quota.name,
+      dailyLimit: quota.dailyLimit,
+      usedSinceStart: quota.used,
+      remaining: quotaRemaining(provider),
+      remainingFromProvider: quota.remaining !== null,
+      lastCallAt: quota.updatedAt
+    };
+  }
+  res.json({ resetsAt: new Date(Date.now() + msUntilQuotaReset()).toISOString(), reserve: QUOTA_RESERVE, providers: report });
 });
 
 app.listen(PORT, () => {
