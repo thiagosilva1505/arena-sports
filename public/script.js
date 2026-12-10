@@ -1281,7 +1281,6 @@ async function loadStandings(options) {
   // Season IDs follow their starting year; deriving them avoids the table
   // silently staying on a stale season after the calendar rolls over.
   const currentSeason = new Date().getFullYear();
-  const seasonApiFootball = currentSeason;
   const seasonHighlightly = currentSeason;
 
   const seasonLabel = LEAGUES_SEASON_2026.has(leagueId)
@@ -1290,7 +1289,7 @@ async function loadStandings(options) {
 
   if (!quiet) standingsBody.dataset.cached = "";
   if (!quiet) renderChampionshipStatistics(null, seasonLabel, "Consultando os dados do campeonato selecionado...");
-  if (!quiet) loadTopPlayers(leagueId, seasonApiFootball);
+  if (!quiet) loadTopPlayers(leagueId, currentSeason);
   const tableTitle = standingsBody.closest(".table-panel")?.querySelector(".section-heading h2");
   if (tableTitle) tableTitle.textContent = NATIONAL_CUP_IDS.has(leagueId) ? "Fases e partidas" : "Classificação";
   if (!quiet) standingsBody.innerHTML = `
@@ -1300,14 +1299,11 @@ async function loadStandings(options) {
   standingsSeason.textContent = `Temporada ${seasonLabel}`;
 
   standingsStaleNote = "";
-  standingsStatus.textContent = highlightlyLeagueId
-    ? "Consultando classificação na Highlightly..."
-    : "Consultando classificação na API-Football...";
+  standingsStatus.textContent = "Consultando classificação na Highlightly...";
 
   try {
     let groups = [];
     let totalTeams = 0;
-    let source = "";
 
     if (NATIONAL_CUP_IDS.has(leagueId)) {
       standingsStatus.textContent = "Consultando jogos e fases da copa...";
@@ -1350,40 +1346,10 @@ async function loadStandings(options) {
           `A Highlightly não retornou classificação para este campeonato na temporada ${seasonLabel}.`);
       }
 
-      source = "Highlightly";
 
     } else {
-      // Alternativa: API-Football para campeonatos sem correspondência
-      const response = await standingsFetch(
-        apiUrl(`/api/standings?league=${encodeURIComponent(leagueId)}&season=${seasonApiFootball}`),
-        fromCache
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Erro ao consultar a classificação na API-Football."
-        );
-      }
-
-      const standingsGroups = data.response?.[0]?.league?.standings;
-
-      if (!Array.isArray(standingsGroups) || standingsGroups.length === 0) {
-        throw new Error(
-          "Não há classificação disponível para este campeonato."
-        );
-      }
-
-      groups = standingsGroups
-        .filter(group => Array.isArray(group) && group.length > 0)
-        .map(group => ({
-          name: group[0]?.group || "",
-          standings: group,
-          apiFootball: true
-        }));
-
-      source = "API-Football";
+      // Todos os campeonatos do menu têm id na Highlightly; este aviso só aparece se faltar algum.
+      throw new Error("Classificação indisponível para este campeonato.");
     }
 
     renderChampionshipStatistics(groups, seasonLabel);
@@ -1440,24 +1406,7 @@ async function loadStandings(options) {
         let goalsAgainst;
         let goalDifference;
 
-        if (group.apiFootball) {
-          // Estrutura da API-Football
-          const stats = team.all || {};
-          const goals = stats.goals || {};
-
-          teamName = team.team?.name || "Clube";
-          logo = team.team?.logo || "";
-          rank = team.rank ?? "—";
-          points = team.points ?? 0;
-          played = stats.played ?? 0;
-          wins = stats.win ?? 0;
-          draws = stats.draw ?? 0;
-          losses = stats.lose ?? 0;
-          goalsFor = goals.for ?? 0;
-          goalsAgainst = goals.against ?? 0;
-          goalDifference = team.goalsDiff ?? 0;
-
-        } else {
+        {
           // Estrutura da Highlightly
           const stats = team.total || {};
 
