@@ -813,8 +813,16 @@ async function loadFixtures(isAutomatic = false) {
     }
     renderFixtures(data.response || []);
     saveFixturesCache(cacheKey, data.response || []);
-    apiStatus.textContent = "";
-    apiStatus.style.display = "none";
+    if (data.stale) {
+      // O servidor devolveu o último placar salvo (cota diária esgotada ou API fora do ar).
+      apiStatus.style.display = "";
+      apiStatus.textContent = `Placares atualizados às ${formatSavedTime(data.savedAt)}. ${data.reason === "quota"
+        ? "O limite diário de consultas foi atingido; novos dados voltam após as 21h."
+        : "A fonte de dados não respondeu; tentaremos de novo em instantes."}`;
+    } else {
+      apiStatus.textContent = "";
+      apiStatus.style.display = "none";
+    }
   } catch (error) {
     if (requestId !== fixturesRequestId) return;
     apiStatus.style.display = "";
@@ -1181,6 +1189,15 @@ function readStandingsCache(url) {
   } catch {}
   return null;
 }
+// Hora (de Brasília) em que o servidor obteve um dado salvo.
+function formatSavedTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "--:--";
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(date);
+}
+
+// Aviso quando a classificação veio do último dado salvo no servidor.
+let standingsStaleNote = "";
 async function standingsFetch(url, fromCache) {
   if (fromCache) {
     const data = readStandingsCache(url);
@@ -1189,6 +1206,7 @@ async function standingsFetch(url, fromCache) {
   }
   const response = await fetch(url);
   const data = await response.json();
+  if (response.ok && data.stale) standingsStaleNote = ` • dados de ${formatSavedTime(data.savedAt)}`;
   if (response.ok) {
     try { localStorage.setItem(`arena-std:${url}`, JSON.stringify({ t: Date.now(), data })); } catch {}
   }
@@ -1281,6 +1299,7 @@ async function loadStandings(options) {
 
   standingsSeason.textContent = `Temporada ${seasonLabel}`;
 
+  standingsStaleNote = "";
   standingsStatus.textContent = highlightlyLeagueId
     ? "Consultando classificação na Highlightly..."
     : "Consultando classificação na API-Football...";
@@ -1302,7 +1321,7 @@ async function loadStandings(options) {
       renderCupFixtures(fixtures);
       renderCupStatistics(fixtures, seasonLabel);
       standingsBody.dataset.cached = fromCache ? "1" : "";
-      standingsStatus.textContent = `${fixtures.length} partidas na temporada.`;
+      standingsStatus.textContent = `${fixtures.length} partidas na temporada.${fromCache ? "" : standingsStaleNote}`;
       return;
     } else if (highlightlyLeagueId) {
       // Consulta Highlightly
@@ -1511,7 +1530,7 @@ async function loadStandings(options) {
 
     standingsBody.dataset.cached = fromCache ? "1" : "";
     standingsStatus.textContent =
-      `${totalTeams} equipes na classificação.${knockoutNote ? ` • ${knockoutNote}` : ""}`;
+      `${totalTeams} equipes na classificação.${knockoutNote ? ` • ${knockoutNote}` : ""}${fromCache ? "" : standingsStaleNote}`;
 
   } catch (error) {
     if (fromCache) return;
