@@ -343,6 +343,9 @@ const HIGHLIGHTLY_KNOCKOUT_COMPETITIONS = {
   206: { name: "Turkish Cup", aliases: ["Turkish Cup", "Türkiye Kupası", "Turkiye Kupasi"], country: "Turkey" },
   504: { name: "King's Cup", aliases: ["King's Cup", "Kings Cup"], country: "Saudi Arabia" },
   257: { name: "US Open Cup", aliases: ["US Open Cup"], country: "USA" },
+  // MLS: os playoffs vêm na mesma liga da temporada regular (~500 jogos). Busca a 1ª página e as
+  // 2 últimas, onde ficam os jogos do mata-mata, em vez de percorrer a temporada inteira.
+  253: { name: "MLS", aliases: ["Major League Soccer"], country: "USA", knownId: 216087, tailPages: 2 },
   13: { name: "Libertadores", aliases: ["CONMEBOL Libertadores", "Copa Libertadores"], country: "World", knownId: 11847 },
   11: { name: "Sudamericana", aliases: ["CONMEBOL Sudamericana", "Copa Sudamericana"], country: "World", knownId: 10145 },
   2: { name: "Champions League", aliases: ["UEFA Champions League"], country: "World", knownId: 2486 },
@@ -655,6 +658,21 @@ async function loadCupFixtures(cup, season) {
     let totalCount = 0;
     let hasMore = true;
     const limit = 100;
+    if (cup.tailPages) {
+      const first = await apiHighlightly("/matches", { leagueId, season, timezone: "America/Sao_Paulo", limit, offset: 0 });
+      matches.push(...(first.data || first.response || []));
+      totalCount = Number(first.pagination?.totalCount || matches.length);
+      const offsets = [];
+      for (let page = cup.tailPages; page >= 1; page -= 1) {
+        const tailOffset = Math.max(Math.ceil(totalCount / limit) - page, 1) * limit;
+        if (tailOffset < totalCount && !offsets.includes(tailOffset)) offsets.push(tailOffset);
+      }
+      const pages = await Promise.all(offsets.map((tailOffset) => apiHighlightly("/matches", {
+        leagueId, season, timezone: "America/Sao_Paulo", limit, offset: tailOffset
+      })));
+      pages.forEach((page) => matches.push(...(page.data || page.response || [])));
+      return { matches, leagueId };
+    }
     do {
       const page = await apiHighlightly("/matches", {
         leagueId,
