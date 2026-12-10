@@ -3,7 +3,7 @@
 Portal esportivo com notícias, placares ao vivo, classificações e estatísticas de partidas.
 
 - **Site:** https://thiagosilva1505.github.io/arena-sports/ (GitHub Pages, pasta `public/`)
-- **API própria:** `server.js` (Node + Express), hospedada no Render, que consulta a Highlightly e a API-Football e lê notícias por RSS.
+- **API própria:** `server.js` (Node + Express), hospedada no Render, que consulta a Highlightly e lê notícias por RSS.
 
 ## Estrutura
 
@@ -17,16 +17,16 @@ Portal esportivo com notícias, placares ao vivo, classificações e estatístic
 
 ## Rodar localmente
 
-1. Copie `.env.example` para `.env` e preencha `API_FOOTBALL_KEY` e `HIGHLIGHTLY_API_KEY`.
+1. Copie `.env.example` para `.env` e preencha `HIGHLIGHTLY_API_KEY`.
 2. `npm install`
 3. `npm run dev` e abra http://localhost:3000
 
 ## Variáveis de ambiente
 
-- `API_FOOTBALL_KEY` e `HIGHLIGHTLY_API_KEY`: chaves das APIs de dados esportivos.
+- `HIGHLIGHTLY_API_KEY`: chave da Highlightly, a fonte de placares, classificações e copas.
 - `ALLOWED_ORIGINS`: origens autorizadas a chamar a API (CORS), separadas por vírgula.
 - `PORT`: porta do servidor (padrão 3000).
-- `HIGHLIGHTLY_DAILY_LIMIT` e `API_FOOTBALL_DAILY_LIMIT` (opcionais): cota diária de cada API (padrão 100, o plano gratuito). Ajuste se mudar de plano.
+- `HIGHLIGHTLY_DAILY_LIMIT` (opcional): cota diária da Highlightly (padrão 100, o plano gratuito). Ajuste se mudar de plano.
 - `QUOTA_RESERVE` (opcional, padrão 10): consultas guardadas para dados que ainda não estão em cache.
 - `QUOTA_BURST` (opcional, padrão 3): quantas vezes mais rápido que o ritmo uniforme a cota pode ser gasta.
 
@@ -36,9 +36,9 @@ Portal esportivo com notícias, placares ao vivo, classificações e estatístic
 - Notícias, placares e classificações ficam salvos no navegador para a página abrir mais rápido nas visitas seguintes.
 - Cada IP pode fazer até 120 consultas por minuto à API, para proteger a cota gratuita das fontes de dados.
 
-## Cota diária das APIs
+## Cota diária da Highlightly
 
-Highlightly e API-Football permitem 100 consultas por dia no plano gratuito, zeradas à meia-noite UTC (21h em Brasília). O servidor economiza assim:
+A Highlightly permite 100 consultas por dia no plano gratuito, zeradas à meia-noite UTC (21h em Brasília). O servidor economiza assim:
 
 - **Cache por tipo de dado:** placares de hoje 1 min com jogo ao vivo, 3 min com jogo prestes a começar e 20 min no resto do tempo; dias passados 6 h; dias futuros 30 min; classificações 1 h; detalhes da partida 2 min ao vivo, 12 h depois do fim; jogos das copas 2 min ao vivo e 30 min no resto; lista de campeonatos 24 h.
 - **Ritmo pela cota restante:** o servidor lê a cota restante nos cabeçalhos das respostas e não atualiza um dado mais rápido do que a cota permite até a virada do dia.

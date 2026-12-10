@@ -8,8 +8,6 @@ const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000")
     .split(",").map(origin => origin.trim()).filter(Boolean)
 );
-const API_KEY = process.env.API_FOOTBALL_KEY;
-const API_BASE = "https://v3.football.api-sports.io";
 const HIGHLIGHTLY_API_KEY = process.env.HIGHLIGHTLY_API_KEY;
 const HIGHLIGHTLY_BASE = "https://soccer.highlightly.net";
 const NEWS_CACHE_TTL = 10 * 60 * 1000;
@@ -53,7 +51,7 @@ function publicError(error, fallback) {
 // ======================================
 // COTA DIÁRIA DAS APIS E CACHE CENTRAL
 // ======================================
-// Highlightly e API-Football têm 100 consultas por dia no plano gratuito, zeradas à meia-noite UTC.
+// A Highlightly tem 100 consultas por dia no plano gratuito, zeradas à meia-noite UTC.
 // O servidor conta as consultas, lê a cota restante nos cabeçalhos das respostas e
 // espaça as atualizações para a cota durar até a virada do dia.
 const MINUTE = 60 * 1000;
@@ -62,8 +60,7 @@ const QUOTA_RESERVE = Number(process.env.QUOTA_RESERVE || 10);
 // Quanto mais rápido que o ritmo uniforme a cota pode ser gasta (o site não tem visitas o dia todo).
 const QUOTA_BURST = Number(process.env.QUOTA_BURST || 3);
 const quotas = {
-  highlightly: { name: "Highlightly", dailyLimit: Number(process.env.HIGHLIGHTLY_DAILY_LIMIT || 100) },
-  apiFootball: { name: "API-Football", dailyLimit: Number(process.env.API_FOOTBALL_DAILY_LIMIT || 100) }
+  highlightly: { name: "Highlightly", dailyLimit: Number(process.env.HIGHLIGHTLY_DAILY_LIMIT || 100) }
 };
 
 function utcDay() {
@@ -207,34 +204,6 @@ app.use((req, res, next) => {
 });
 
 app.use(express.static(path.join(__dirname, "public")));
-
-async function apiFootball(pathname, params = {}) {
-  if (!API_KEY) {
-    const error = new Error("Chave da API ausente. Copie .env.example para .env e preencha API_FOOTBALL_KEY.");
-    error.status = 503;
-    throw error;
-  }
-  const url = new URL(`${API_BASE}${pathname}`);
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
-  });
-  const response = await fetch(url, {
-    method: "GET",
-    headers: { "x-apisports-key": API_KEY }
-  });
-  registerApiCall("apiFootball", response);
-  const data = await response.json();
-  if (!response.ok || (data.errors && Object.keys(data.errors).length > 0)) {
-    const detail = data.message || JSON.stringify(data.errors) || `HTTP ${response.status}`;
-    const error = new Error(`A API esportiva retornou um erro: ${detail}`);
-    // No limite diário a API-Football responde 200 com errors.requests preenchido.
-    const quotaHit = response.status === 429 || Boolean(data.errors?.requests || data.errors?.rateLimit);
-    if (quotaHit) quotas.apiFootball.remaining = 0;
-    error.status = quotaHit ? 429 : 502;
-    throw error;
-  }
-  return data;
-}
 
 async function apiHighlightly(pathname, params = {}) {
   if (!HIGHLIGHTLY_API_KEY) {
@@ -624,22 +593,6 @@ app.get("/api/matches/:matchId/details", async (req, res) => {
   }
 });
 
-app.get("/api/standings", async (req, res) => {
-  try {
-    const league = String(req.query.league || "71");
-    const season = String(req.query.season || new Date().getFullYear());
-    if (!/^\d+$/.test(league) || !/^\d{4}$/.test(season)) {
-      return res.status(400).json({ error: "Informe league e season válidos." });
-    }
-    // A tabela só muda depois dos jogos: 1 hora de cache.
-    const result = await cachedFetch(`standings:${league}:${season}`, "apiFootball", HOUR,
-      () => apiFootball("/standings", { league, season }));
-    res.json({ ...result.data, ...cacheInfo(result) });
-  } catch (error) {
-    res.status(error.status || 500).json({ error: publicError(error, "Erro interno ao consultar classificação.") });
-  }
-});
-
 app.get("/api/highlightly/cup-fixtures", async (req, res) => {
   const cupKey = String(req.query.cup || "");
   const cup = HIGHLIGHTLY_KNOCKOUT_COMPETITIONS[cupKey];
@@ -820,7 +773,7 @@ app.get("/api/top-players", async (req, res) => {
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", apiKeyConfigured: Boolean(API_KEY) });
+  res.json({ status: "ok", apiKeyConfigured: Boolean(HIGHLIGHTLY_API_KEY) });
 });
 
 // Uso da cota do dia (desde que o servidor iniciou; zera à meia-noite UTC).

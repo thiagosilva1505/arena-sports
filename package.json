@@ -2,7 +2,7 @@
   "name": "arena-sports",
   "version": "1.0.0",
   "private": true,
-  "description": "Portal esportivo demonstrativo com backend para integração da API-Football",
+  "description": "Portal esportivo com placares, classificações e notícias, com backend que consulta a Highlightly",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
