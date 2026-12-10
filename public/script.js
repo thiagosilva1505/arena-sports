@@ -53,13 +53,25 @@ function filterNews() {
   newsCount.textContent = `${visible} ${visible === 1 ? "notícia" : "notícias"}`;
 }
 
+// O Google Notícias devolve o título com a fonte no fim ("Título - CNN Brasil").
+// Como a fonte já aparece no cartão, remove esse final quando ele repete a fonte.
+function cleanNewsTitle(title, source) {
+  const text = String(title || "").trim();
+  const name = String(source || "").trim();
+  if (!name) return text;
+  const escaped = name.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&");
+  const cleaned = text.replace(new RegExp("\\s+[-–—|]\\s+" + escaped + "\\s*$", "i"), "").trim();
+  return cleaned || text;
+}
+
 function renderNews(items) {
   newsGrid.replaceChildren();
   items.forEach((item) => {
+    const title = cleanNewsTitle(item.title, item.source);
     const card = document.createElement("article");
     card.className = "news-card";
     card.dataset.sport = item.sport || "Todos";
-    card.dataset.title = item.title || "";
+    card.dataset.title = title;
 
     const copy = document.createElement("div");
     copy.className = "news-copy";
@@ -67,7 +79,7 @@ function renderNews(items) {
     category.className = "news-category";
     category.textContent = `NOTÍCIAS • ${(item.sport || "ESPORTES").toLocaleUpperCase("pt-BR")}`;
     const heading = document.createElement("h3");
-    heading.textContent = item.title;
+    heading.textContent = title;
     const meta = document.createElement("div");
     meta.className = "news-meta";
     const source = document.createElement("span");

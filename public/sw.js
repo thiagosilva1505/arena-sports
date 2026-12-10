@@ -2,7 +2,7 @@
 // Só guarda os arquivos do próprio site (casca do app). Chamadas à API, fontes e
 // imagens de terceiros passam direto para a rede, então placares e notícias
 // nunca ficam presos em cache pelo service worker.
-const CACHE = "arena-shell-v1";
+const CACHE = "arena-shell-v2";
 const SHELL = [
   "./",
   "index.html",
