@@ -45,21 +45,39 @@
       installPrompt = event;
     });
     document.addEventListener("DOMContentLoaded", () => {
-      const button = document.querySelector("#install-app");
+      // Dois botões de instalar: o do cabeçalho e o da seção final da página.
+      const buttons = ["#header-install", "#install-app"].map((id) => document.querySelector(id)).filter(Boolean);
       const hint = document.querySelector("#install-hint");
-      if (!button || !hint) return;
-      const say = (text) => { hint.textContent = text; hint.hidden = false; };
-      const installed = () => {
-        button.hidden = true;
-        say("Arena Sports instalado. Procure o ícone na tela inicial.");
+      const toast = document.querySelector("#install-toast");
+      let toastTimer;
+      // Mensagens do botão do cabeçalho aparecem num aviso logo abaixo dele; as do outro, no texto da seção.
+      const say = (text, fromHeader = false) => {
+        if (fromHeader && toast) {
+          toast.querySelector("span").textContent = text;
+          toast.hidden = false;
+          // Alinha o aviso logo abaixo do botão, sem sair da tela.
+          const left = buttons[0].getBoundingClientRect().left;
+          toast.style.left = `${Math.max(14, Math.min(left, window.innerWidth - toast.offsetWidth - 14))}px`;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => { toast.hidden = true; }, 9000);
+        } else if (hint) {
+          hint.textContent = text;
+          hint.hidden = false;
+        }
       };
+      toast?.querySelector("button")?.addEventListener("click", () => { toast.hidden = true; });
+      const hideButtons = () => buttons.forEach((button) => { button.hidden = true; });
       if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
-        button.hidden = true;
+        hideButtons();
         say("Você já está usando o app instalado. ✓");
       }
-      window.addEventListener("appinstalled", installed);
-      button.addEventListener("click", async (event) => {
+      window.addEventListener("appinstalled", () => {
+        hideButtons();
+        say("Arena Sports instalado. Procure o ícone na tela inicial.");
+      });
+      buttons.forEach((button) => button.addEventListener("click", async (event) => {
         event.preventDefault();
+        const fromHeader = button.id === "header-install";
         if (installPrompt) {
           const prompt = installPrompt;
           installPrompt = null;
@@ -68,11 +86,11 @@
           return;
         }
         if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-          say("No iPhone/iPad: toque em Compartilhar (quadrado com seta) e escolha “Adicionar à Tela de Início”.");
+          say("No iPhone/iPad: toque em Compartilhar (quadrado com seta) e escolha “Adicionar à Tela de Início”.", fromHeader);
         } else {
-          say("No menu do navegador (⋮), escolha “Instalar app” ou “Adicionar à tela inicial”.");
+          say("No menu do navegador (⋮), escolha “Instalar app” ou “Adicionar à tela inicial”.", fromHeader);
         }
-      });
+      }));
     });
   </script>
   <script src="script.js" defer></script>
@@ -85,10 +103,12 @@
   </div>
 
   <header class="site-header">
+    <div class="install-toast" id="install-toast" role="status" hidden><span></span><button type="button" aria-label="Fechar aviso">×</button></div>
     <div class="container header-inner">
       <a class="brand" href="#" aria-label="Arena Sports início"><img class="brand-mark-image" src="arena-sports-mark.png" alt=""><span>ARENA<span
             class="brand-light">SPORTS</span></span></a>
       <div class="header-actions">
+        <button class="header-install" id="header-install" type="button" aria-label="Instalar o Arena Sports" title="Instalar o Arena Sports"><span class="install-icon" aria-hidden="true">⬇</span><span class="install-label-long">Instalar o Arena Sports</span><span class="install-label-short">Instalar</span></button>
         <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema claro"><span aria-hidden="true">☀</span><span>Tema claro</span></button>
       </div>
