@@ -371,3 +371,12 @@ html[data-theme="light"] .fav-star:hover,html[data-theme="light"] .fav-star[aria
   .welcome-row .intro{display:none}
   .welcome-row + .section-block{padding-top:18px}
 }
+
+/* Links diretos e compartilhamento */
+.score-actions{display:flex;gap:8px;margin-top:13px}
+.score-actions .match-details-button{margin-top:0;flex:1}
+.match-share-button,.league-share-button{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--text);font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.match-share-button:hover,.league-share-button:hover{border-color:var(--green);color:var(--green)}
+.match-summary-share{display:block;margin:14px auto 0}
+.league-share-button{font-size:12px;padding:9px 12px}
+html[data-theme="light"] .match-share-button,html[data-theme="light"] .league-share-button{background:#fff}
