@@ -255,7 +255,8 @@ const ALLOWED_HIGHLIGHTLY_COMPETITIONS = [
   { countries: ["portugal"], names: ["primeira liga", "taca de portugal"] },
   { countries: ["turkey", "turkiye"], names: ["super lig", "turkish cup", "turkiye kupasi"] },
   { countries: ["saudi arabia"], names: ["pro league", "king's cup", "kings cup"] },
-  { countries: ["united states", "usa", "united states of america"], names: ["major league soccer", "us open cup"] },
+  { countries: ["united states", "usa", "united states of america"], names: ["major league soccer"] },
+  { countries: ["mexico"], names: ["liga mx"] },
   { countries: ["world", "europe", "south america", "africa", "asia", "north america", "oceania"], names: [
     "conmebol libertadores", "copa libertadores", "libertadores",
     "conmebol sudamericana", "copa sudamericana", "sudamericana",
@@ -347,13 +348,14 @@ const HIGHLIGHTLY_KNOCKOUT_COMPETITIONS = {
   96: { name: "Taça de Portugal", aliases: ["Taça de Portugal", "Taca de Portugal"], country: "Portugal" },
   206: { name: "Turkish Cup", aliases: ["Turkish Cup", "Türkiye Kupası", "Turkiye Kupasi"], country: "Turkey" },
   504: { name: "King's Cup", aliases: ["King's Cup", "Kings Cup"], country: "Saudi Arabia" },
-  257: { name: "US Open Cup", aliases: ["US Open Cup"], country: "USA" },
   48: { name: "League Cup", aliases: ["League Cup", "EFL Cup", "Carabao Cup"], country: "England", knownId: 41632 },
   16: { name: "CONCACAF Champions League", aliases: ["CONCACAF Champions League", "CONCACAF Champions Cup"], country: "World", knownId: 14400 },
   17: { name: "AFC Champions League", aliases: ["AFC Champions League", "AFC Champions League Elite"], country: "World", knownId: 15251 },
   // MLS: os playoffs vêm na mesma liga da temporada regular (~500 jogos). Busca a 1ª página e as
   // 2 últimas, onde ficam os jogos do mata-mata, em vez de percorrer a temporada inteira.
   253: { name: "MLS", aliases: ["Major League Soccer"], country: "USA", knownId: 216087, tailPages: 2 },
+  // Liga MX: o play-in e a Liguilla vêm na mesma liga da temporada regular; o id é buscado pelo nome.
+  262: { name: "Liga MX", aliases: ["Liga MX", "Liga BBVA MX"], country: "Mexico", tailPages: 2 },
   13: { name: "Libertadores", aliases: ["CONMEBOL Libertadores", "Copa Libertadores"], country: "World", knownId: 11847 },
   11: { name: "Sudamericana", aliases: ["CONMEBOL Sudamericana", "Copa Sudamericana"], country: "World", knownId: 10145 },
   2: { name: "Champions League", aliases: ["UEFA Champions League"], country: "World", knownId: 2486 },
@@ -704,12 +706,13 @@ app.get("/api/highlightly/leagues", async (req, res) => {
   try {
     const season = String(req.query.season || "2026");
     const leagueName = String(req.query.name || "");
+    const countryName = String(req.query.country || "");
     const offset = Number(req.query.offset || 0);
     const limit = Number(req.query.limit || 100);
 
     // Lista de campeonatos quase não muda: 24 horas de cache.
-    const result = await cachedFetch(`leagues:${season}:${leagueName}:${offset}:${limit}`, "highlightly", 24 * HOUR,
-      () => apiHighlightly("/leagues", { season, leagueName, offset, limit }));
+    const result = await cachedFetch(`leagues:${season}:${leagueName}:${countryName}:${offset}:${limit}`, "highlightly", 24 * HOUR,
+      () => apiHighlightly("/leagues", { season, leagueName, offset, limit, ...(countryName ? { countryName } : {}) }));
 
     res.json({ ...result.data, ...cacheInfo(result) });
 
@@ -753,7 +756,7 @@ const ESPN_LEAGUE_SLUGS = {
   135: "ita.1", 137: "ita.coppa_italia", 78: "ger.1", 81: "ger.dfb_pokal",
   61: "fra.1", 94: "por.1", 203: "tur.1", 307: "ksa.1", 504: "ksa.kings.cup",
   48: "eng.league_cup", 16: "concacaf.champions", 17: "afc.champions",
-  253: "usa.1", 257: "usa.open"
+  253: "usa.1", 262: "mex.1"
 };
 const topPlayersCache = new Map();
 const TOP_PLAYERS_TTL = 3 * 60 * 60 * 1000;
