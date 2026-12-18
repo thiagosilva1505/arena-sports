@@ -380,3 +380,24 @@ html[data-theme="light"] .fav-star:hover,html[data-theme="light"] .fav-star[aria
 .match-summary-share{display:block;margin:14px auto 0}
 .league-share-button{font-size:12px;padding:9px 12px}
 html[data-theme="light"] .match-share-button,html[data-theme="light"] .league-share-button{background:#fff}
+
+/* Botão "Instalar o Arena Sports" no cabeçalho */
+.header-install{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green);border-radius:8px;background:var(--green);color:#11180d;padding:9px 12px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;transition:filter .2s,transform .2s}
+.header-install:hover{filter:brightness(1.08)}
+.header-install:active{transform:translateY(1px)}
+.header-install[hidden]{display:none}
+.header-install .install-icon{font-size:13px;line-height:1}
+.header-install .install-label-short{display:none}
+.install-toast{position:absolute;top:calc(100% + 8px);left:14px;z-index:30;display:flex;align-items:flex-start;gap:10px;width:min(360px,calc(100% - 28px));padding:12px 14px;border:1px solid var(--green);border-radius:12px;background:var(--surface);color:var(--text);font-size:12px;line-height:1.45;box-shadow:0 12px 36px #0007}
+.install-toast[hidden]{display:none}
+.install-toast span{flex:1}
+.install-toast button{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+html[data-theme="light"] .header-install{color:#fff}
+/* Telas médias: texto curto e o botão de tema só com o ícone, para o menu caber na linha */
+@media(max-width:1100px){.header-install .install-label-long{display:none}.header-install .install-label-short{display:inline}.theme-toggle span:last-child{display:none}}
+/* Tablets: só o ícone, porque o cabeçalho ainda fica numa linha com o menu e a busca */
+@media(min-width:651px) and (max-width:900px){.header-install{padding:8px 10px}.header-install .install-label-short{display:none}.header-install .install-icon{font-size:15px}}
+/* Celular: "Instalar" ao lado do menu e do tema, na mesma linha da marca */
+@media(max-width:650px){.header-install{padding:8px 10px}.theme-toggle{padding:8px 9px}}
+@media(max-width:390px){.header-actions{gap:6px}.header-install{padding:8px 8px;gap:5px}}
+@media(max-width:340px){.header-install .install-label-short{display:none}}
