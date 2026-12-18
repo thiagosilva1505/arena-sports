@@ -214,7 +214,7 @@ function translateCompetitionName(league = {}) {
     "turkish cup": "Copa da Turquia",
     "king's cup": "Copa do Rei da Arábia Saudita",
     "kings cup": "Copa do Rei da Arábia Saudita",
-    "us open cup": "Copa dos Estados Unidos",
+    "liga mx": "Campeonato Mexicano - Liga MX",
     "copa argentina": "Copa Argentina",
     "conmebol libertadores": "Copa Libertadores",
     "copa libertadores": "Copa Libertadores",
@@ -1058,7 +1058,7 @@ function continentalKnockoutFixtures(fixtures) {
 function isMlsPlayoffRound(round) {
   const text = String(round || "");
   if (/regular season/i.test(text)) return false;
-  return isKnockoutRound(text) || /\b(wild[- ]?card|round one|first round|conference|mls cup|best of)\b/i.test(text);
+  return isKnockoutRound(text) || /\b(wild[- ]?card|round one|first round|conference|mls cup|best of|play[- ]?in|liguilla)\b/i.test(text);
 }
 
 
@@ -1147,6 +1147,13 @@ function getClassificationZone(leagueId, rank) {
     if (pos <= 9) return "zone-playoff";
   }
 
+  // Liga MX: seis primeiros vão direto à Liguilla;
+  // do sétimo ao décimo disputam o play-in.
+  if (leagueId === "262") {
+    if (pos <= 6) return "zone-promotion";
+    if (pos <= 10) return "zone-playoff";
+  }
+
   // Argentina: oito primeiros de cada grupo avançam.
   if (leagueId === "128") {
     if (pos <= 8) return "zone-promotion";
@@ -1197,11 +1204,41 @@ const HIGHLIGHTLY_LEAGUE_IDS = {
   "17": 15251    // AFC Champions League (regiões Oeste e Leste)
 };
 
+// Campeonatos sem id fixo da Highlightly: o id é descoberto pelo nome e fica salvo no aparelho.
+const HIGHLIGHTLY_LEAGUE_LOOKUP = {
+  "262": { name: "Liga MX", country: "Mexico", names: ["liga mx", "liga bbva mx"] } // Liga MX
+};
+
+async function resolveHighlightlyLeagueId(leagueId, season) {
+  const lookup = HIGHLIGHTLY_LEAGUE_LOOKUP[leagueId];
+  if (!lookup) return null;
+  const storageKey = `arena-hl-id:${leagueId}:${season}`;
+  try {
+    const saved = Number(localStorage.getItem(storageKey));
+    if (saved) return saved;
+  } catch {}
+
+  const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const response = await fetch(apiUrl(
+    `/api/highlightly/leagues?season=${season}&name=${encodeURIComponent(lookup.name)}&country=${encodeURIComponent(lookup.country)}`
+  ));
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Erro ao consultar campeonatos na Highlightly.");
+  const leagues = data.data || data.response || [];
+  const country = normalize(lookup.country);
+  const countryOf = (item) => normalize(item.country?.name || item.country);
+  const match = leagues.find((item) => lookup.names.includes(normalize(item.name)) && countryOf(item) === country)
+    || leagues.find((item) => lookup.names.includes(normalize(item.name)));
+  if (!match?.id) return null;
+  try { localStorage.setItem(storageKey, String(match.id)); } catch {}
+  return match.id;
+}
+
 // Copas só de mata-mata (sem tabela de pontos): Copa da Liga Inglesa (48) e CONCACAF (16) entram aqui.
-const NATIONAL_CUP_IDS = new Set(["73", "130", "45", "48", "143", "137", "81", "66", "96", "206", "504", "257", "16"]);
+const NATIONAL_CUP_IDS = new Set(["73", "130", "45", "48", "143", "137", "81", "66", "96", "206", "504", "16"]);
 const CONTINENTAL_KNOCKOUT_IDS = new Set(["13", "11", "2", "3", "848", "17"]);
 // Ligas com mata-mata depois da temporada regular (playoffs).
-const LEAGUE_PLAYOFF_IDS = new Set(["253"]);
+const LEAGUE_PLAYOFF_IDS = new Set(["253", "262"]);
 
 // Campeonatos que devem exibir somente a temporada atual.
 const LEAGUES_SEASON_2026 = new Set([
@@ -1210,7 +1247,6 @@ const LEAGUES_SEASON_2026 = new Set([
   "73",  // Copa do Brasil
   "130", // Copa Argentina
   "253", // MLS
-  "257", // US Open Cup
   "128", // Liga Argentina
   "13",  // Libertadores
   "11",  // Sul-Americana
@@ -1313,7 +1349,7 @@ async function loadStandings(options) {
   const quiet = options?.revalidate === true;
 
   const leagueId = leagueSelect.value;
-  const highlightlyLeagueId = HIGHLIGHTLY_LEAGUE_IDS[leagueId];
+  let highlightlyLeagueId = HIGHLIGHTLY_LEAGUE_IDS[leagueId];
 
   // Season IDs follow their starting year; deriving them avoids the table
   // silently staying on a stale season after the calendar rolls over.
@@ -1341,6 +1377,11 @@ async function loadStandings(options) {
   try {
     let groups = [];
     let totalTeams = 0;
+
+    // Liga MX e outros campeonatos sem id fixo: descobre o id da Highlightly pelo nome.
+    if (!highlightlyLeagueId && HIGHLIGHTLY_LEAGUE_LOOKUP[leagueId]) {
+      highlightlyLeagueId = await resolveHighlightlyLeagueId(leagueId, seasonHighlightly);
+    }
 
     if (NATIONAL_CUP_IDS.has(leagueId)) {
       standingsStatus.textContent = "Consultando jogos e fases da copa...";
@@ -1397,7 +1438,7 @@ async function loadStandings(options) {
 
     renderChampionshipStatistics(groups, seasonLabel);
 
-    const showGroupHeaders = ["13", "11", "128", "253", "17"].includes(leagueId);
+    const showGroupHeaders = ["13", "11", "128", "253", "262", "17"].includes(leagueId);
 
     standingsBody.innerHTML = groups.map((group, index) => {
       let groupName = group.name ||
