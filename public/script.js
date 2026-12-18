@@ -468,7 +468,15 @@ function drawFixtures(fixtures, filtering) {
     new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0)
   );
   const limit = filtering ? FIXTURE_FILTERED_LIMIT : FIXTURE_LIST_LIMIT;
-  const cards = orderedFixtures.slice(0, limit).map((item) => {
+  const cards = orderedFixtures.slice(0, limit).map(fixtureCardHTML).join("");
+  const hidden = orderedFixtures.length - limit;
+  scoreGrid.innerHTML = cards + (hidden > 0
+    ? `<p class="demo-notice score-more">Mostrando ${limit} de ${orderedFixtures.length} jogos. Use os filtros acima para ver os outros.</p>`
+    : "");
+}
+
+// Cartão de uma partida (também usado para abrir um jogo vindo de um link direto).
+function fixtureCardHTML(item) {
     const f = item.fixture || {};
     const teams = item.teams || {};
     const goals = item.goals || {};
@@ -486,7 +494,15 @@ function drawFixtures(fixtures, filtering) {
     const awayLogo = teams.away?.logo
       ? `<img class="team-logo" src="${escapeHTML(teams.away.logo)}" alt="" data-fallback="${escapeHTML(awayName.slice(0, 3).toUpperCase())}" loading="lazy" referrerpolicy="no-referrer">`
       : `<span class="team-icon">${escapeHTML(awayName.slice(0, 3).toUpperCase())}</span>`;
-    return `<article class="score-card" data-match-id="${matchId || ""}" data-home-team-id="${teams.home?.id || ""}" data-away-team-id="${teams.away?.id || ""}">
+    const matchDate = fixtureDateKey(f.date);
+    const shareText = matchShareText({
+      home: homeName, away: awayName, competition: translateCompetitionName(league),
+      goals, live, finished, when: f.date ? `${formatTime(f.date)} • ${new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(f.date))}` : ""
+    });
+    const shareButton = matchId
+      ? `<button class="match-share-button" type="button" data-share-url="${escapeHTML(matchLink(matchId, matchDate))}" data-share-text="${escapeHTML(shareText)}" aria-label="Compartilhar ${escapeHTML(homeName)} x ${escapeHTML(awayName)}">↗ Compartilhar</button>`
+      : "";
+    return `<article class="score-card" data-match-id="${matchId || ""}" data-match-date="${matchDate}" data-home-team-id="${teams.home?.id || ""}" data-away-team-id="${teams.away?.id || ""}">
       <div class="score-meta"><span>${escapeHTML(translateCompetitionName(league))}${league.country ? " • " + escapeHTML(translateCompetitionCountry(league.country, league.name)) : ""}</span><span class="status ${live ? "live" : finished ? "" : "scheduled"}">${status}</span></div>
       <div class="match">
         <div class="team">${homeLogo}<span>${escapeHTML(homeName)}</span>${favoriteStar(teams.home, homeName)}</div>
@@ -494,14 +510,82 @@ function drawFixtures(fixtures, filtering) {
         <div class="team away">${favoriteStar(teams.away, awayName)}<span>${escapeHTML(awayName)}</span>${awayLogo}</div>
       </div>
       <div class="score-footer"><span>${timeText}</span><span>${escapeHTML(f.venue?.name || "Futebol")}</span></div>
-      <button class="match-details-button" type="button" data-match-id="${matchId || ""}" ${matchId ? "" : "disabled"}>＋ Dados da partida</button>
+      <div class="score-actions">
+        <button class="match-details-button" type="button" data-match-id="${matchId || ""}" ${matchId ? "" : "disabled"}>＋ Dados da partida</button>
+        ${shareButton}
+      </div>
     </article>`;
-  }).join("");
-  const hidden = orderedFixtures.length - limit;
-  scoreGrid.innerHTML = cards + (hidden > 0
-    ? `<p class="demo-notice score-more">Mostrando ${limit} de ${orderedFixtures.length} jogos. Use os filtros acima para ver os outros.</p>`
-    : "");
 }
+
+// ======================================
+// LINKS DIRETOS E COMPARTILHAMENTO
+// ======================================
+
+// Dia da partida no horário de Brasília (AAAA-MM-DD), o mesmo usado na navegação por dias.
+function fixtureDateKey(dateValue) {
+  const date = dateValue ? new Date(dateValue) : null;
+  if (!date || Number.isNaN(date.getTime())) return selectedDate;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+const siteBaseUrl = () => `${location.origin}${location.pathname}`;
+const matchLink = (matchId, date) => `${siteBaseUrl()}#jogo/${encodeURIComponent(matchId)}/${date}`;
+const leagueLink = (leagueId) => `${siteBaseUrl()}#tabela/${encodeURIComponent(leagueId)}`;
+
+function matchShareText({ home, away, competition, goals, live, finished, when }) {
+  const hasScore = (live || finished) && goals?.home != null && goals?.away != null;
+  const match = hasScore ? `${home} ${goals.home} x ${goals.away} ${away}` : `${home} x ${away}`;
+  const situation = live ? "ao vivo" : finished ? "resultado final" : when;
+  return [match, competition, situation].filter(Boolean).join(" • ");
+}
+
+function flashShareButton(button, text) {
+  if (!button) return;
+  if (!button.dataset.label) button.dataset.label = button.textContent;
+  button.textContent = text;
+  clearTimeout(button.flashTimer);
+  button.flashTimer = setTimeout(() => { button.textContent = button.dataset.label; }, 2200);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    field.remove();
+    return copied;
+  }
+}
+
+// No celular abre o menu de compartilhar do aparelho; no computador copia o link.
+async function shareLink(button) {
+  const url = button.dataset.shareUrl;
+  const text = button.dataset.shareText || "Arena Sports";
+  if (!url) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Arena Sports", text, url });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  flashShareButton(button, await copyText(`${text}\n${url}`) ? "✓ Link copiado" : "Não foi possível copiar");
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".match-share-button, .league-share-button");
+  if (button) shareLink(button);
+});
 
 scoreGrid.addEventListener("click", (event) => {
   const star = event.target.closest(".fav-star");
@@ -662,7 +746,8 @@ function renderLineupTeam(team, fallbackName) {
 async function openMatchDetails(matchId, card) {
   if (!matchModal || !matchModalContent) return;
   matchModalContent.innerHTML = '<p class="match-loading">Carregando estatísticas, gols e escalações...</p>';
-  matchModal.showModal();
+  matchModal.dataset.matchId = String(matchId);
+  if (!matchModal.open) matchModal.showModal();
   try {
     const response = await fetch(apiUrl(`/api/matches/${encodeURIComponent(matchId)}/details`));
     const data = await response.json();
@@ -681,6 +766,10 @@ async function openMatchDetails(matchId, card) {
     const scoreText = (card.querySelector(".score")?.textContent || "").replace(/\s+/g, "").replace(":", " : ");
     const homeLogo = card.querySelector(".team:not(.away) img.team-logo")?.outerHTML || "";
     const awayLogo = card.querySelector(".team.away img.team-logo")?.outerHTML || "";
+    const cardShare = card.querySelector(".match-share-button");
+    const shareButton = cardShare
+      ? `<button class="match-share-button match-summary-share" type="button" data-share-url="${escapeHTML(cardShare.dataset.shareUrl || "")}" data-share-text="${escapeHTML(cardShare.dataset.shareText || "")}">↗ Compartilhar partida</button>`
+      : "";
     matchModalContent.innerHTML = `
   <div class="match-summary">
     <div class="match-summary-meta"><span>${escapeHTML(competition)}</span><span class="match-summary-status">${escapeHTML(statusText)}</span></div>
@@ -689,6 +778,7 @@ async function openMatchDetails(matchId, card) {
       <div class="match-summary-result" aria-label="Placar">${escapeHTML(scoreText)}</div>
       <div class="match-summary-team">${awayLogo}<b>${escapeHTML(awayName)}</b></div>
     </div>
+    ${shareButton}
   </div>
 
   <div class="match-tabs" role="tablist" aria-label="Seções dos dados da partida">
@@ -736,6 +826,11 @@ scoreGrid.addEventListener("click", event => {
   if (!button || button.disabled) return;
   const card = button.closest(".score-card");
   openMatchDetails(button.dataset.matchId, card);
+  const hash = `#jogo/${button.dataset.matchId}/${card.dataset.matchDate || selectedDate}`;
+  if (location.hash !== hash) {
+    history.pushState({ arenaMatch: true }, "", hash);
+    matchHashPushed = true;
+  }
 });
 matchModalContent?.addEventListener("click", event => {
   const tab = event.target.closest(".match-tab");
@@ -760,6 +855,17 @@ matchModalContent?.addEventListener("keydown", event => {
   next.click();
 });
 matchModalClose?.addEventListener("click", () => matchModal.close());
+// Ao fechar (botão, Esc ou clique fora), tira o jogo do endereço.
+let matchHashPushed = false;
+matchModal?.addEventListener("close", () => {
+  if (!location.hash.startsWith("#jogo/")) return;
+  if (matchHashPushed) {
+    matchHashPushed = false;
+    history.back();
+  } else {
+    history.replaceState(null, "", `${location.pathname}${location.search}#placares`);
+  }
+});
 matchModal?.addEventListener("click", event => {
   if (event.target === matchModal) matchModal.close();
 });
@@ -846,7 +952,7 @@ refreshButton.addEventListener("click", () => loadFixtures(false));
 // O plano gratuito da API possui limite diário de requisições.
 // O intervalo de 20 minutos reduz o consumo e evita consultas excessivas.
 const AUTO_REFRESH_INTERVAL = 20 * 60 * 1000;
-loadFixtures();
+let initialFixturesLoad = loadFixtures();
 setInterval(() => loadFixtures(true), AUTO_REFRESH_INTERVAL);
 
 
@@ -1603,9 +1709,89 @@ standingsBody?.addEventListener("error", event => {
 }, true);
 
 leagueSelect?.addEventListener("change", async () => {
+  updateLeagueShare();
+  if (!applyingRoute) history.replaceState(null, "", `#tabela/${leagueSelect.value}`);
   await loadStandings({ fromCache: true });
   loadStandings({ revalidate: true });
 });
+
+// ======================================
+// ROTAS: #jogo/ID/AAAA-MM-DD e #tabela/ID
+// ======================================
+
+let applyingRoute = false;
+function parseArenaHash() {
+  const match = location.hash.match(/^#(jogo|tabela)\/(\d+)(?:\/(\d{4}-\d{2}-\d{2}))?$/);
+  return match ? { type: match[1], id: match[2], date: match[3] || "" } : null;
+}
+const hasLeagueOption = (id) => Boolean(leagueSelect?.querySelector(`option[value="${id}"]`));
+
+// Botão para compartilhar o campeonato escolhido, ao lado do menu.
+const leagueShareButton = document.createElement("button");
+leagueShareButton.type = "button";
+leagueShareButton.className = "league-share-button";
+leagueShareButton.textContent = "↗ Compartilhar";
+leagueSelect?.insertAdjacentElement("afterend", leagueShareButton);
+function updateLeagueShare() {
+  if (!leagueSelect) return;
+  const name = leagueSelect.selectedOptions[0]?.textContent.trim() || "Campeonato";
+  leagueShareButton.dataset.shareUrl = leagueLink(leagueSelect.value);
+  leagueShareButton.dataset.shareText = `${name} • classificação no Arena Sports`;
+  leagueShareButton.setAttribute("aria-label", `Compartilhar classificação: ${name}`);
+}
+
+const initialRoute = parseArenaHash();
+if (initialRoute?.type === "tabela" && hasLeagueOption(initialRoute.id)) leagueSelect.value = initialRoute.id;
+updateLeagueShare();
+
+async function openMatchFromLink(matchId, date) {
+  const distance = date ? dayDistance(date) : NaN;
+  const validDate = distance >= -FIXTURE_DAYS_BACK && distance <= FIXTURE_DAYS_AHEAD;
+  const findFixture = () => currentFixtures.find((item) => String(item.fixture?.id) === String(matchId));
+  if (validDate && date !== selectedDate) {
+    selectedDate = date;
+    updateDayNav();
+    initialFixturesLoad = loadFixtures(false);
+  }
+  document.querySelector("#placares")?.scrollIntoView();
+  // Os placares salvos no aparelho aparecem na hora; se o jogo não estiver neles, espera a API.
+  if (!findFixture()) await initialFixturesLoad.catch(() => {});
+  if (parseArenaHash()?.id !== String(matchId)) return;
+  const fixture = findFixture() || { fixture: { id: Number(matchId) } };
+  let card = scoreGrid.querySelector(`.score-card[data-match-id="${matchId}"]`);
+  if (!card) {
+    const holder = document.createElement("div");
+    holder.innerHTML = fixtureCardHTML(fixture);
+    card = holder.firstElementChild;
+  }
+  if (!matchModal.open || matchModal.dataset.matchId !== String(matchId)) openMatchDetails(String(matchId), card);
+}
+
+function applyRoute(initial = false) {
+  const route = parseArenaHash();
+  if (route?.type === "jogo") {
+    openMatchFromLink(route.id, route.date);
+    return;
+  }
+  if (matchModal?.open) {
+    matchHashPushed = false;
+    matchModal.close();
+  }
+  if (route?.type === "tabela" && hasLeagueOption(route.id)) {
+    const changed = leagueSelect.value !== route.id;
+    if (changed) {
+      leagueSelect.value = route.id;
+      applyingRoute = true;
+      leagueSelect.dispatchEvent(new Event("change"));
+      applyingRoute = false;
+    }
+    if (changed || initial) document.querySelector("#classificacao")?.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", () => applyRoute());
+window.addEventListener("popstate", () => { if (!location.hash.startsWith("#jogo/")) matchHashPushed = false; });
+if (initialRoute) setTimeout(() => applyRoute(true), 0);
+
 (async () => {
   await loadStandings({ fromCache: true });
   loadStandings({ revalidate: true });
