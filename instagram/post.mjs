@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { renderAgenda, renderNews, renderStandings } from "./render.mjs";
+import { publishWithBuffer } from "./buffer.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -25,6 +26,7 @@ const API = String(process.env.ARENA_API_BASE_URL || "").replace(/\/+$/, "");
 const MEDIA_DIR = process.env.MEDIA_DIR || "media-branch";
 const MEDIA_BASE_URL = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
 const IG_TOKEN = process.env.IG_ACCESS_TOKEN || "";
+const BUFFER_KEY = process.env.BUFFER_API_KEY || "";
 // Dois tipos de token funcionam: o da API com login do Instagram (graph.instagram.com)
 // e o token de Página da API com login do Facebook (graph.facebook.com), detectado sozinho.
 let IG_API = "https://graph.instagram.com/v25.0";
@@ -157,7 +159,20 @@ async function buildAgenda() {
   }
   const lines = sections.map((s) => `🏆 ${s.league}\n${s.matches.map((m) => `${m.time} • ${m.home} x ${m.away}`).join("\n")}`);
   const tags = [...new Set(sections.map((s) => `#${s.tag}`))].join(" ");
-  const caption = `📅 AGENDA DE HOJE • ${fmt(now, { day: "2-digit", month: "2-digit" })}\n\n${lines.join("\n\n")}\n\n⏰ Horários de Brasília\n⚽ Placar ao vivo de todos os jogos no portal — link na bio!\n\n${BASE_TAGS} #futebol ${tags} #agendadojogos`;
+  const head = `📅 AGENDA DE HOJE • ${fmt(now, { day: "2-digit", month: "2-digit" })}\n\n`;
+  const tail = `\n\n⏰ Horários de Brasília\n⚽ Placar ao vivo de todos os jogos no portal — link na bio!\n\n${BASE_TAGS} #futebol ${tags} #agendadojogos`;
+  // O Instagram aceita 2.200 caracteres (quebra de linha conta 2); em dia cheio, corta a lista.
+  const igLength = (text) => text.length + (text.match(/\n/g) || []).length;
+  let body = lines.join("\n\n");
+  if (igLength(head + body + tail) > 2150) {
+    const kept = [];
+    for (const line of body.split("\n")) {
+      if (igLength(head + [...kept, line].join("\n") + "\n\n➕ E mais jogos nas imagens!" + tail) > 2150) break;
+      kept.push(line);
+    }
+    body = `${kept.join("\n").trimEnd()}\n\n➕ E mais jogos nas imagens!`;
+  }
+  const caption = head + body + tail;
   return { images, caption, label: "agenda" };
 }
 
@@ -323,8 +338,8 @@ async function waitPublicUrl(url) {
 // ---------- Execução ----------
 async function main() {
   if (!["agenda", "news", "standings"].includes(TYPE)) throw new Error("Use --type agenda|news|standings");
-  if (!DRY_RUN && !IG_TOKEN) {
-    console.log("::warning::Segredo IG_ACCESS_TOKEN ainda não configurado; nada foi publicado.");
+  if (!DRY_RUN && !BUFFER_KEY && !IG_TOKEN) {
+    console.log("::warning::Segredo BUFFER_API_KEY (ou IG_ACCESS_TOKEN) ainda não configurado; nada foi publicado.");
     return;
   }
   const state = readState();
@@ -348,14 +363,22 @@ async function main() {
   log(`legenda:\n${post.caption}`);
   if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
 
-  if (!IG_TOKEN) throw new Error("IG_ACCESS_TOKEN não definido.");
-  if (!MEDIA_BASE_URL) throw new Error("MEDIA_BASE_URL não definida.");
-  pushMedia(`Imagens do post ${post.label} ${stamp} ${p.hour}:${p.minute}`);
-  const urls = names.map((name) => `${MEDIA_BASE_URL}/media/${stamp}/${name}`);
-  for (const url of urls) await waitPublicUrl(url);
-  const result = await publish(urls, post.caption);
-
+  let result;
   const next = readState();
+  if (BUFFER_KEY) {
+    // Buffer: as imagens vão direto para o Buffer; o branch guarda só o histórico.
+    const { target, post: sent } = await publishWithBuffer(BUFFER_KEY, post.images, post.caption, next.buffer);
+    next.buffer = target;
+    result = { id: sent.id };
+    log(`enviado ao Buffer para publicar agora no Instagram (${target.channelName || target.channelId}); post ${sent.id}, status ${sent.status}`);
+  } else {
+    if (!MEDIA_BASE_URL) throw new Error("MEDIA_BASE_URL não definida.");
+    pushMedia(`Imagens do post ${post.label} ${stamp} ${p.hour}:${p.minute}`);
+    const urls = names.map((name) => `${MEDIA_BASE_URL}/media/${stamp}/${name}`);
+    for (const url of urls) await waitPublicUrl(url);
+    result = await publish(urls, post.caption);
+  }
+
   if (post.newsKey) next.postedNews = [...post.newsKey, ...(next.postedNews || [])].slice(0, 400);
   if (post.standingsIndex !== undefined) next.standingsIndex = post.standingsIndex;
   next.lastPosts = [{ at: new Date().toISOString(), type: post.label, permalink: result.permalink || result.id }, ...(next.lastPosts || [])].slice(0, 50);

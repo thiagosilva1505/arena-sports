@@ -76,6 +76,8 @@ jobs:
       - name: Gerar e publicar
         env:
           ARENA_API_BASE_URL: ${{ vars.ARENA_API_BASE_URL }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_NAME: ${{ vars.BUFFER_CHANNEL_NAME }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           MEDIA_DIR: media-branch
           MEDIA_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/instagram-media
