@@ -20,7 +20,7 @@ export async function resolveGoogleNewsUrl(link) {
   const timestamp = page.match(/data-n-a-ts="([^"]+)"/)?.[1];
   if (!signature || !timestamp) throw new Error(`Google Notícias não devolveu os parâmetros do link (página: ${page.slice(0, 200).replace(/\s+/g, " ")})`);
   const inner = `["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"${id}",${timestamp},"${signature}"]`;
-  const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fl2eSb", inner, null, "generic"]]]))}`;
+  const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fl2eSb", inner]]]))}`;
   const response = await get("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
