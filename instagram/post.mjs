@@ -176,10 +176,16 @@ async function buildAgenda() {
   return { images, caption, label: "agenda" };
 }
 
+// Notícias de futebol feminino (o feed de futebol mistura as duas).
+const WOMENS_FOOTBALL = /\b(feminin[oa]s?|mulher(es)?|women|woman|wsl|nwsl|brasileir[aã]o\s+(a1|a2|a3)?\s*femin|sele[cç][aã]o\s+femin|copa\s+do\s+mundo\s+femin|libertadores\s+femin|jogadoras?|atletas?\s+mulheres|craques?\s+femin)\b/i;
+function isWomensFootball(title) { return WOMENS_FOOTBALL.test(normalizeTitle(title)); }
+const normalizeTitle = (t) => String(t || "").normalize("NFC");
+
 async function buildNews(state) {
   const data = await api("/api/news");
   const posted = new Set(state.postedNews || []);
-  const items = (data.response || []).filter((n) => n.title && n.link);
+  // Por enquanto, só futebol masculino (outras modalidades e o feminino entram depois).
+  const items = (data.response || []).filter((n) => n.title && n.link && n.sport === "Futebol" && !isWomensFootball(n.title));
   const item = items.find((n) => !posted.has(n.link) && !posted.has(normalize(n.title)));
   if (!item) return null;
   // Os títulos do Google Notícias terminam com " - Nome do veículo".

@@ -186,7 +186,7 @@ export async function renderAgenda(sections, { dateLabel, page }) {
 }
 
 // ---------- Notícia ----------
-export async function renderNews({ title: headline, sport, source, timeLabel }) {
+export async function renderNews({ title: headline, sport }) {
   const { canvas, ctx } = await base("NOTÍCIA", null, null);
   font(ctx, 800, 24);
   const chip = (sport || "Esportes").toUpperCase();
@@ -214,10 +214,6 @@ export async function renderNews({ title: headline, sport, source, timeLabel }) 
   for (const line of lines) { ctx.fillText(line, PAD + 36, y); y += lineH; }
   ctx.textBaseline = "middle";
 
-  font(ctx, 600, 26);
-  ctx.fillStyle = C.muted;
-  const meta = [source && `Fonte: ${source}`, timeLabel].filter(Boolean).join("  •  ");
-  ctx.fillText(fit(ctx, meta, W - PAD * 2), PAD, H - 160);
   return toJpeg(canvas);
 }
 
