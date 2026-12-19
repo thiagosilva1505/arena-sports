@@ -86,7 +86,29 @@ jobs:
             node post.mjs --type "${{ steps.kind.outputs.type }}"
           fi
 
+      # Modo de teste: as imagens ficam no branch "instagram-preview" (pasta do tipo de post),
+      # para ver direto no GitHub, e também em Artifacts.
       - name: Guardar prévia (modo de teste)
+        if: ${{ inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TYPE: ${{ steps.kind.outputs.type }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            rm -rf preview-branch
+            if ! git clone --depth 1 --branch instagram-preview "$remote" preview-branch 2>/dev/null; then
+              git init -b instagram-preview preview-branch && git -C preview-branch remote add origin "$remote"
+            fi
+            rm -rf "preview-branch/$TYPE" && mkdir -p "preview-branch/$TYPE" && cp preview/* "preview-branch/$TYPE/"
+            git -C preview-branch add -A
+            git -C preview-branch -c user.name="arena-sports-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Prévia: $TYPE" || exit 0
+            git -C preview-branch push origin HEAD:instagram-preview && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Guardar prévia em Artifacts
         if: ${{ inputs.dry_run }}
         uses: actions/upload-artifact@v4
         with:
