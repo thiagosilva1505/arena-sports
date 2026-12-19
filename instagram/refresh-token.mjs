@@ -5,6 +5,11 @@ import { execFileSync } from "node:child_process";
 const token = process.env.IG_ACCESS_TOKEN;
 if (!token) { console.log("::warning::IG_ACCESS_TOKEN não definido."); process.exit(0); }
 
+// Token de Página (login do Facebook) não expira: nada a renovar.
+const page = await fetch(`https://graph.facebook.com/v25.0/me?fields=instagram_business_account&access_token=${encodeURIComponent(token)}`)
+  .then((r) => r.json()).catch(() => ({}));
+if (page.instagram_business_account) { console.log("[instagram] token de Página: não expira, sem renovação."); process.exit(0); }
+
 const url = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`;
 const response = await fetch(url);
 const data = await response.json().catch(() => ({}));

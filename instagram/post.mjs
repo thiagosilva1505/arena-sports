@@ -25,7 +25,10 @@ const API = String(process.env.ARENA_API_BASE_URL || "").replace(/\/+$/, "");
 const MEDIA_DIR = process.env.MEDIA_DIR || "media-branch";
 const MEDIA_BASE_URL = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
 const IG_TOKEN = process.env.IG_ACCESS_TOKEN || "";
-const IG_API = "https://graph.instagram.com/v25.0";
+// Dois tipos de token funcionam: o da API com login do Instagram (graph.instagram.com)
+// e o token de Página da API com login do Facebook (graph.facebook.com), detectado sozinho.
+let IG_API = "https://graph.instagram.com/v25.0";
+const FB_API = "https://graph.facebook.com/v25.0";
 const TZ = "America/Sao_Paulo";
 
 // Campeonatos principais (ids da Highlightly, os mesmos do site).
@@ -260,10 +263,21 @@ async function waitReady(containerId) {
   throw new Error(`Contêiner ${containerId} não ficou pronto.`);
 }
 
-async function publish(imageUrls, caption) {
+// Descobre a conta do Instagram ligada ao token.
+async function igAccount() {
+  const viaPage = await fetch(`${FB_API}/me?fields=instagram_business_account{id,username}&access_token=${encodeURIComponent(IG_TOKEN)}`)
+    .then((r) => r.json()).catch(() => ({}));
+  if (viaPage.instagram_business_account?.id) {
+    IG_API = FB_API;
+    return { userId: viaPage.instagram_business_account.id, username: viaPage.instagram_business_account.username };
+  }
   const me = await ig("GET", "/me", { fields: "user_id,username" });
-  const userId = me.user_id || me.id;
-  log(`publicando em @${me.username}...`);
+  return { userId: me.user_id || me.id, username: me.username };
+}
+
+async function publish(imageUrls, caption) {
+  const { userId, username } = await igAccount();
+  log(`publicando em @${username}...`);
   let creationId;
   if (imageUrls.length === 1) {
     ({ id: creationId } = await ig("POST", `/${userId}/media`, { image_url: imageUrls[0], caption }));

@@ -61,6 +61,6 @@ Campeonatos: Brasileirão Série A, Copa do Brasil, Libertadores, Sul-Americana,
 
 - **Dados:** a mesma API do portal (`ARENA_API_BASE_URL`), aproveitando o cache dela.
 - **Imagens:** ficam no branch `instagram-media`, de onde o Instagram as baixa; o arquivo `state.json` desse branch guarda as notícias já publicadas e a vez de cada campeonato na classificação.
-- **Configuração:** segredo `IG_ACCESS_TOKEN` (token da API do Instagram com login do Instagram, permissões `instagram_business_basic` e `instagram_business_content_publish`). Opcional: segredo `GH_ADMIN_TOKEN` (token do GitHub com permissão de escrita em Secrets) para o robô salvar sozinho o token renovado.
+- **Configuração:** segredo `IG_ACCESS_TOKEN`. Aceita o token de Página da API com login do Facebook (Página "Arena Sports" ligada ao Instagram; permissões `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`; não expira) ou o token da API com login do Instagram (`instagram_business_basic`, `instagram_business_content_publish`; vale 60 dias e é renovado todo dia). Opcional: segredo `GH_ADMIN_TOKEN` (token do GitHub com permissão de escrita em Secrets) para o robô salvar sozinho o token renovado.
 - **Teste:** Actions → Posts do Instagram → Run workflow, com "Modo de teste" marcado; as imagens ficam em Artifacts e nada é publicado.
 - **Rodar localmente:** `cd instagram && npm install && ARENA_API_BASE_URL=... node post.mjs --type news --dry-run`
