@@ -15,6 +15,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { renderAgenda, renderNews, renderStandings } from "./render.mjs";
 import { publishWithBuffer } from "./buffer.mjs";
+import { fetchSummary } from "./news.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -186,17 +187,27 @@ async function buildNews(state) {
   const posted = new Set(state.postedNews || []);
   // Por enquanto, só futebol masculino (outras modalidades e o feminino entram depois).
   const items = (data.response || []).filter((n) => n.title && n.link && n.sport === "Futebol" && !isWomensFootball(n.title));
-  const item = items.find((n) => !posted.has(n.link) && !posted.has(normalize(n.title)));
-  if (!item) return null;
+  const fresh = items.filter((n) => !posted.has(n.link) && !posted.has(normalize(n.title)));
+  if (!fresh.length) return null;
+  // Prefere a notícia mais recente que tenha resumo (linha fina) na matéria original.
+  let item = fresh[0], summary = "", debug = [];
+  for (const candidate of fresh.slice(0, 5)) {
+    try {
+      const found = await fetchSummary(candidate.link, candidate.title);
+      debug.push({ title: candidate.title, url: found.url, summary: found.summary });
+      if (found.summary) { item = candidate; summary = found.summary; break; }
+    } catch (error) {
+      debug.push({ title: candidate.title, error: error.message });
+      log(`resumo indisponível para "${candidate.title}": ${error.message}`);
+    }
+  }
   // Os títulos do Google Notícias terminam com " - Nome do veículo".
   let title = item.title, source = item.source;
   const suffix = title.match(/\s[-–]\s([^-–]+)$/);
   if (suffix) { title = title.slice(0, suffix.index).trim(); source ||= suffix[1].trim(); }
-  const published = new Date(item.publishedAt);
-  const timeLabel = Number.isNaN(published.getTime()) ? null : fmt(published, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às");
-  const image = await renderNews({ title, sport: item.sport, source, timeLabel });
-  const caption = `📰 ${title}\n\n${source ? `Fonte: ${source}\n` : ""}🔗 Acompanhe as notícias do dia no portal — link na bio!\n\n${BASE_TAGS} ${SPORT_TAGS[item.sport] || ""} #noticias #esportes`.replace(/ +/g, " ");
-  return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)] };
+  const image = await renderNews({ title, sport: item.sport });
+  const caption = `📰 ${title}\n\n${summary ? `${summary}\n\n` : ""}${source ? `Fonte: ${source}\n` : ""}🔗 Acompanhe as notícias do dia no portal — link na bio!\n\n${BASE_TAGS} ${SPORT_TAGS[item.sport] || ""} #noticias #esportes`.replace(/ +/g, " ");
+  return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)], debug };
 }
 
 async function buildStandings(state) {
@@ -367,7 +378,11 @@ async function main() {
   fs.writeFileSync(path.join(folder, `${p.hour}${p.minute}-${post.label}.txt`), post.caption);
   log(`${post.images.length} imagem(ns) gerada(s) em ${folder}`);
   log(`legenda:\n${post.caption}`);
-  if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
+  if (DRY_RUN) {
+    if (post.debug) fs.writeFileSync(path.join(folder, `${p.hour}${p.minute}-${post.label}-debug.json`), JSON.stringify(post.debug, null, 2));
+    log("Modo de teste: nada foi publicado.");
+    return;
+  }
 
   let result;
   const next = readState();
