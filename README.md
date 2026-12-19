@@ -46,3 +46,21 @@ A Highlightly permite 100 consultas por dia no plano gratuito, zeradas à meia-n
 - **Acompanhamento:** `GET /api/quota` mostra quantas consultas o servidor fez e quantas restam hoje.
 
 O cache fica na memória: quando o Render hiberna ou reinicia, ele começa vazio.
+
+## Posts automáticos no Instagram
+
+A pasta `instagram/` tem o robô que gera e publica os posts diários, rodando pelo workflow `.github/workflows/instagram.yml` (horários de Brasília; o GitHub pode atrasar alguns minutos):
+
+| Horário | Post |
+| --- | --- |
+| 07h | Agenda de jogos do dia (carrossel se houver muitos jogos; sem jogos, publica uma notícia) |
+| 09h, 12h, 15h, 18h, 21h | Uma notícia por horário (nunca repete a mesma) |
+| 23h | Classificação de um campeonato, em rodízio |
+
+Campeonatos: Brasileirão Série A, Copa do Brasil, Libertadores, Sul-Americana, Champions League, Europa League, Premier League, La Liga, Bundesliga e Serie A (Itália). A Copa do Brasil entra só na agenda, por não ter tabela de pontos.
+
+- **Dados:** a mesma API do portal (`ARENA_API_BASE_URL`), aproveitando o cache dela.
+- **Imagens:** ficam no branch `instagram-media`, de onde o Instagram as baixa; o arquivo `state.json` desse branch guarda as notícias já publicadas e a vez de cada campeonato na classificação.
+- **Configuração:** segredo `IG_ACCESS_TOKEN` (token da API do Instagram com login do Instagram, permissões `instagram_business_basic` e `instagram_business_content_publish`). Opcional: segredo `GH_ADMIN_TOKEN` (token do GitHub com permissão de escrita em Secrets) para o robô salvar sozinho o token renovado.
+- **Teste:** Actions → Posts do Instagram → Run workflow, com "Modo de teste" marcado; as imagens ficam em Artifacts e nada é publicado.
+- **Rodar localmente:** `cd instagram && npm install && ARENA_API_BASE_URL=... node post.mjs --type news --dry-run`

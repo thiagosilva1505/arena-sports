@@ -1,0 +1,351 @@
+// Robô de posts do Arena Sports no Instagram.
+//
+// Uso: node post.mjs --type agenda|news|standings [--dry-run] [--out pasta]
+//
+// Gera as imagens com os dados da API do portal e publica pela API oficial do Instagram.
+// Com --dry-run, só gera as imagens e a legenda (nada é publicado nem salvo no histórico).
+//
+// Variáveis de ambiente:
+//   ARENA_API_BASE_URL  endereço da API do portal (o mesmo usado pelo site)
+//   IG_ACCESS_TOKEN     token da conta do Instagram (segredo do GitHub)
+//   MEDIA_DIR           pasta do branch "instagram-media", onde ficam as imagens e o histórico
+//   MEDIA_BASE_URL      endereço público dessa pasta (raw.githubusercontent.com)
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { renderAgenda, renderNews, renderStandings } from "./render.mjs";
+
+const args = process.argv.slice(2);
+const arg = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
+const TYPE = arg("type");
+const DRY_RUN = args.includes("--dry-run");
+const OUT = arg("out") || "out";
+
+const API = String(process.env.ARENA_API_BASE_URL || "").replace(/\/+$/, "");
+const MEDIA_DIR = process.env.MEDIA_DIR || "media-branch";
+const MEDIA_BASE_URL = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
+const IG_TOKEN = process.env.IG_ACCESS_TOKEN || "";
+const IG_API = "https://graph.instagram.com/v25.0";
+const TZ = "America/Sao_Paulo";
+
+// Campeonatos principais (ids da Highlightly, os mesmos do site).
+const LEAGUES = [
+  { id: 61205, name: "Brasileirão Série A", tag: "Brasileirao", calendarYear: true, table: true },
+  { id: 62907, name: "Copa do Brasil", tag: "CopaDoBrasil", calendarYear: true, table: false },
+  { id: 11847, name: "Libertadores", tag: "Libertadores", calendarYear: true, table: true },
+  { id: 10145, name: "Sul-Americana", tag: "SulAmericana", calendarYear: true, table: true },
+  { id: 2486, name: "Champions League", tag: "ChampionsLeague", table: true },
+  { id: 3337, name: "Europa League", tag: "EuropaLeague", table: true },
+  { id: 33973, name: "Premier League", tag: "PremierLeague", table: true },
+  { id: 119924, name: "La Liga", tag: "LaLiga", table: true },
+  { id: 67162, name: "Bundesliga", tag: "Bundesliga", table: true },
+  { id: 115669, name: "Serie A Itália", tag: "SerieA", table: true }
+];
+// Reserva pelo nome, caso o id da partida venha diferente do id da tabela.
+const LEAGUE_NAMES = [
+  [61205, "brazil", ["serie a"]], [62907, "brazil", ["copa do brasil"]],
+  [11847, null, ["conmebol libertadores", "copa libertadores", "libertadores"]],
+  [10145, null, ["conmebol sudamericana", "copa sudamericana", "sudamericana"]],
+  [2486, null, ["uefa champions league", "champions league"]],
+  [3337, null, ["uefa europa league", "europa league"]],
+  [33973, "england", ["premier league"]], [119924, "spain", ["la liga", "laliga"]],
+  [67162, "germany", ["bundesliga"]], [115669, "italy", ["serie a"]]
+];
+
+const BASE_TAGS = "#ArenaSports #futebol";
+const SPORT_TAGS = {
+  "Futebol": "#futebol #futebolbrasileiro", "Basquete": "#basquete #NBA",
+  "Vôlei": "#volei", "Tênis": "#tenis", "Fórmula 1": "#F1 #Formula1"
+};
+
+const normalize = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const log = (...m) => console.log(`[instagram]`, ...m);
+
+function leagueOf(fixture) {
+  const id = Number(fixture.league?.id);
+  const byId = LEAGUES.find((l) => l.id === id);
+  if (byId) return byId;
+  const name = normalize(fixture.league?.name);
+  const country = normalize(fixture.league?.country);
+  const found = LEAGUE_NAMES.find(([, c, names]) => names.includes(name) && (!c || c === country));
+  return found ? LEAGUES.find((l) => l.id === found[0]) : null;
+}
+
+const dateParts = (date = new Date()) => Object.fromEntries(
+  new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(date).map((p) => [p.type, p.value])
+);
+const fmt = (date, options) => new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, ...options }).format(date);
+
+async function api(pathname) {
+  if (!API) throw new Error("ARENA_API_BASE_URL não definida.");
+  // O Render hiberna: a primeira consulta pode levar ~30 s.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(`${API}${pathname}`, { signal: AbortSignal.timeout(90000) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      return data;
+    } catch (error) {
+      if (attempt >= 3) throw new Error(`Falha ao consultar ${pathname}: ${error.message}`);
+      log(`tentativa ${attempt} falhou (${error.message}); tentando de novo...`);
+      await new Promise((r) => setTimeout(r, 15000));
+    }
+  }
+}
+
+// ---------- Histórico (branch instagram-media) ----------
+const statePath = () => path.join(MEDIA_DIR, "state.json");
+function readState() {
+  try { return JSON.parse(fs.readFileSync(statePath(), "utf8")); } catch { return {}; }
+}
+function writeState(state) {
+  fs.mkdirSync(MEDIA_DIR, { recursive: true });
+  fs.writeFileSync(statePath(), `${JSON.stringify(state, null, 2)}\n`);
+}
+
+// ---------- Montagem de cada tipo de post ----------
+async function buildAgenda() {
+  const data = await api("/api/fixtures");
+  const fixtures = (data.response || [])
+    .map((f) => ({ f, league: leagueOf(f) }))
+    .filter(({ f, league }) => league && f.teams?.home && f.teams?.away && !["PST", "CANC", "ABD"].includes(f.fixture?.status?.short))
+    .sort((a, b) => Date.parse(a.f.fixture.date) - Date.parse(b.f.fixture.date));
+  if (!fixtures.length) return null;
+
+  const order = LEAGUES.map((l) => l.id);
+  const byLeague = new Map();
+  for (const { f, league } of fixtures) {
+    if (!byLeague.has(league.id)) byLeague.set(league.id, { league: league.name, tag: league.tag, matches: [] });
+    const date = new Date(f.fixture.date);
+    byLeague.get(league.id).matches.push({
+      time: Number.isNaN(date.getTime()) ? "--:--" : fmt(date, { hour: "2-digit", minute: "2-digit" }),
+      home: f.teams.home.name, away: f.teams.away.name,
+      homeLogo: f.teams.home.logo, awayLogo: f.teams.away.logo
+    });
+  }
+  const sections = [...byLeague.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([, s]) => s);
+
+  // Pagina: até 9 jogos por imagem (cada campeonato ocupa ~0,6 jogo de espaço no título).
+  const pages = [];
+  let current = [], used = 0;
+  const CAP = 9.2;
+  for (const section of sections) {
+    let rest = [...section.matches];
+    while (rest.length) {
+      const room = Math.floor(CAP - used - 0.6);
+      if (room < 1) { pages.push(current); current = []; used = 0; continue; }
+      const take = rest.splice(0, room);
+      current.push({ league: section.league, matches: take });
+      used += take.length + 0.6;
+    }
+  }
+  if (current.length) pages.push(current);
+  const slides = pages.slice(0, 10);
+
+  const now = new Date();
+  const dateLabel = fmt(now, { weekday: "long", day: "2-digit", month: "long" });
+  const images = [];
+  for (let i = 0; i < slides.length; i++) {
+    images.push(await renderAgenda(slides[i], {
+      dateLabel: dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1),
+      page: slides.length > 1 ? `${i + 1}/${slides.length} • arraste para o lado ›` : null
+    }));
+  }
+  const lines = sections.map((s) => `🏆 ${s.league}\n${s.matches.map((m) => `${m.time} • ${m.home} x ${m.away}`).join("\n")}`);
+  const tags = [...new Set(sections.map((s) => `#${s.tag}`))].join(" ");
+  const caption = `📅 AGENDA DE HOJE • ${fmt(now, { day: "2-digit", month: "2-digit" })}\n\n${lines.join("\n\n")}\n\n⏰ Horários de Brasília\n⚽ Placar ao vivo de todos os jogos no portal — link na bio!\n\n${BASE_TAGS} ${tags} #agendadojogos`;
+  return { images, caption, label: "agenda" };
+}
+
+async function buildNews(state) {
+  const data = await api("/api/news");
+  const posted = new Set(state.postedNews || []);
+  const items = (data.response || []).filter((n) => n.title && n.link);
+  const item = items.find((n) => !posted.has(n.link) && !posted.has(normalize(n.title)));
+  if (!item) return null;
+  // Os títulos do Google Notícias terminam com " - Nome do veículo".
+  let title = item.title, source = item.source;
+  const suffix = title.match(/\s[-–]\s([^-–]+)$/);
+  if (suffix) { title = title.slice(0, suffix.index).trim(); source ||= suffix[1].trim(); }
+  const published = new Date(item.publishedAt);
+  const timeLabel = Number.isNaN(published.getTime()) ? null : fmt(published, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às");
+  const image = await renderNews({ title, sport: item.sport, source, timeLabel });
+  const caption = `📰 ${title}\n\n${source ? `Fonte: ${source}\n` : ""}🔗 Acompanhe as notícias do dia no portal — link na bio!\n\n${BASE_TAGS} ${SPORT_TAGS[item.sport] || ""} #noticias #esportes`.replace(/ +/g, " ");
+  return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)] };
+}
+
+async function buildStandings(state) {
+  const tables = LEAGUES.filter((l) => l.table);
+  const start = Number(state.standingsIndex || 0) % tables.length;
+  const year = Number(dateParts().year);
+  for (let step = 0; step < tables.length; step++) {
+    const index = (start + step) % tables.length;
+    const league = tables[index];
+    let data;
+    try { data = await api(`/api/highlightly/standings?leagueId=${league.id}&season=${year}`); }
+    catch (error) { log(`${league.name}: ${error.message}; pulando para o próximo.`); continue; }
+    let groups = (data.groups || []).filter((g) => g.standings?.length);
+    if (!groups.length) { log(`${league.name}: sem tabela; pulando.`); continue; }
+    const grouped = groups.length > 1;
+    const blocks = groups.map((g) => ({
+      group: grouped ? String(g.name || "").replace(/^Group\b/i, "Grupo") : "",
+      rows: g.standings.map((t) => {
+        const s = t.total || {};
+        return {
+          rank: t.position ?? "—", team: t.team?.name || "Clube", logo: t.team?.logo,
+          points: t.points ?? 0, played: s.games ?? 0, wins: s.wins ?? 0, draws: s.draws ?? 0,
+          losses: s.loses ?? 0, gd: (s.scoredGoals ?? 0) - (s.receivedGoals ?? 0)
+        };
+      })
+    }));
+    // Pagina: até 20 linhas por imagem. Tabela única é dividida em partes iguais
+    // (ex.: 36 times da Champions em 18 + 18); grupos não são partidos ao meio.
+    const ROWS = 20;
+    const pages = [];
+    if (!grouped) {
+      const all = blocks[0].rows, per = Math.ceil(all.length / Math.ceil(all.length / ROWS));
+      for (let i = 0; i < all.length; i += per) pages.push([{ group: "", rows: all.slice(i, i + per) }]);
+    } else {
+      let current = [], used = 0;
+      for (const block of blocks) {
+        const size = block.rows.length + 1;
+        if (current.length && used + size > ROWS) { pages.push(current); current = []; used = 0; }
+        current.push(block); used += size;
+      }
+      if (current.length) pages.push(current);
+    }
+    const slides = pages.slice(0, 10);
+    const seasonLabel = league.calendarYear ? String(year) : `${year}/${String(year + 1).slice(-2)}`;
+    const images = [];
+    for (let i = 0; i < slides.length; i++) {
+      images.push(await renderStandings(slides[i], {
+        league: league.name, seasonLabel, rowsPerPage: grouped ? 0 : Math.min(ROWS, Math.max(...slides.map((p) => p[0].rows.length))),
+        page: slides.length > 1 ? `${i + 1}/${slides.length} • arraste para o lado ›` : null
+      }));
+    }
+    let summary = "";
+    if (!grouped) {
+      const rows = blocks[0].rows;
+      const leader = rows[0];
+      summary = `🥇 ${leader.team} lidera com ${leader.points} pontos.\n\nTop 5:\n${rows.slice(0, 5).map((r) => `${r.rank}º ${r.team} — ${r.points} pts`).join("\n")}\n\n`;
+    }
+    const caption = `📊 CLASSIFICAÇÃO • ${league.name} ${seasonLabel}\n\n${summary}Tabela completa e estatísticas no portal — link na bio!\n\n${BASE_TAGS} #${league.tag} #classificacao #tabela`;
+    return { images, caption, label: `classificacao-${league.tag.toLowerCase()}`, standingsIndex: index + 1 };
+  }
+  return null;
+}
+
+// ---------- Publicação no Instagram ----------
+async function ig(method, pathname, params) {
+  const url = new URL(`${IG_API}${pathname}`);
+  const body = new URLSearchParams({ ...params, access_token: IG_TOKEN });
+  const response = method === "GET"
+    ? await fetch(`${url}?${body}`)
+    : await fetch(url, { method, body });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.error) {
+    throw new Error(`Instagram ${pathname}: ${data.error?.message || `HTTP ${response.status}`}`);
+  }
+  return data;
+}
+
+async function waitReady(containerId) {
+  for (let i = 0; i < 30; i++) {
+    const { status_code: status } = await ig("GET", `/${containerId}`, { fields: "status_code" });
+    if (status === "FINISHED") return;
+    if (status === "ERROR" || status === "EXPIRED") throw new Error(`Contêiner ${containerId}: ${status}`);
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error(`Contêiner ${containerId} não ficou pronto.`);
+}
+
+async function publish(imageUrls, caption) {
+  const me = await ig("GET", "/me", { fields: "user_id,username" });
+  const userId = me.user_id || me.id;
+  log(`publicando em @${me.username}...`);
+  let creationId;
+  if (imageUrls.length === 1) {
+    ({ id: creationId } = await ig("POST", `/${userId}/media`, { image_url: imageUrls[0], caption }));
+  } else {
+    const children = [];
+    for (const url of imageUrls) {
+      const { id } = await ig("POST", `/${userId}/media`, { image_url: url, is_carousel_item: "true" });
+      await waitReady(id);
+      children.push(id);
+    }
+    ({ id: creationId } = await ig("POST", `/${userId}/media`, { media_type: "CAROUSEL", children: children.join(","), caption }));
+  }
+  await waitReady(creationId);
+  const { id } = await ig("POST", `/${userId}/media_publish`, { creation_id: creationId });
+  const { permalink } = await ig("GET", `/${id}`, { fields: "permalink" }).catch(() => ({}));
+  log(`publicado: ${permalink || id}`);
+  return { id, permalink };
+}
+
+function git(...gitArgs) {
+  return execFileSync("git", ["-C", MEDIA_DIR, ...gitArgs], { stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
+}
+function pushMedia(message) {
+  git("add", "-A");
+  try { git("diff", "--cached", "--quiet"); return; } catch {}
+  git("commit", "-m", message);
+  for (let i = 0; i < 3; i++) {
+    try { git("push", "origin", "HEAD:instagram-media"); return; }
+    catch { git("pull", "--rebase", "origin", "instagram-media"); }
+  }
+  throw new Error("Não foi possível enviar as imagens para o branch instagram-media.");
+}
+
+async function waitPublicUrl(url) {
+  for (let i = 0; i < 12; i++) {
+    const response = await fetch(url, { method: "HEAD" }).catch(() => null);
+    if (response?.ok) return;
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error(`A imagem não ficou acessível em ${url}`);
+}
+
+// ---------- Execução ----------
+async function main() {
+  if (!["agenda", "news", "standings"].includes(TYPE)) throw new Error("Use --type agenda|news|standings");
+  const state = readState();
+  let post = null;
+  if (TYPE === "agenda") {
+    post = await buildAgenda();
+    if (!post) log("Nenhum jogo dos campeonatos principais hoje; publicando uma notícia no lugar.");
+  }
+  if (TYPE === "standings") post = await buildStandings(state);
+  if (!post && TYPE !== "standings") post = await buildNews(state);
+  if (!post) { log("Nada para publicar agora."); return; }
+
+  const p = dateParts();
+  const stamp = `${p.year}-${p.month}-${p.day}`;
+  const folder = DRY_RUN ? OUT : path.join(MEDIA_DIR, "media", stamp);
+  fs.mkdirSync(folder, { recursive: true });
+  const names = post.images.map((_, i) => `${p.hour}${p.minute}-${post.label}${post.images.length > 1 ? `-${i + 1}` : ""}.jpg`);
+  post.images.forEach((buffer, i) => fs.writeFileSync(path.join(folder, names[i]), buffer));
+  fs.writeFileSync(path.join(folder, `${p.hour}${p.minute}-${post.label}.txt`), post.caption);
+  log(`${post.images.length} imagem(ns) gerada(s) em ${folder}`);
+  log(`legenda:\n${post.caption}`);
+  if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
+
+  if (!IG_TOKEN) throw new Error("IG_ACCESS_TOKEN não definido.");
+  if (!MEDIA_BASE_URL) throw new Error("MEDIA_BASE_URL não definida.");
+  pushMedia(`Imagens do post ${post.label} ${stamp} ${p.hour}:${p.minute}`);
+  const urls = names.map((name) => `${MEDIA_BASE_URL}/media/${stamp}/${name}`);
+  for (const url of urls) await waitPublicUrl(url);
+  const result = await publish(urls, post.caption);
+
+  const next = readState();
+  if (post.newsKey) next.postedNews = [...post.newsKey, ...(next.postedNews || [])].slice(0, 400);
+  if (post.standingsIndex !== undefined) next.standingsIndex = post.standingsIndex;
+  next.lastPosts = [{ at: new Date().toISOString(), type: post.label, permalink: result.permalink || result.id }, ...(next.lastPosts || [])].slice(0, 50);
+  writeState(next);
+  pushMedia(`Histórico: ${post.label} publicado`);
+}
+
+main().catch((error) => {
+  console.error(`[instagram] ERRO: ${error.message}`);
+  process.exit(1);
+});

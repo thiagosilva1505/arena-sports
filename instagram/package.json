@@ -1,0 +1,14 @@
+{
+  "name": "arena-sports-instagram",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Robô que gera e publica os posts diários do Arena Sports no Instagram",
+  "scripts": {
+    "post": "node post.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.5",
+    "@napi-rs/canvas": "^0.1.65"
+  }
+}
