@@ -18,7 +18,7 @@ export async function resolveGoogleNewsUrl(link) {
   const page = await (await get(`https://news.google.com/rss/articles/${id}`)).text();
   const signature = page.match(/data-n-a-sg="([^"]+)"/)?.[1];
   const timestamp = page.match(/data-n-a-ts="([^"]+)"/)?.[1];
-  if (!signature || !timestamp) throw new Error("Google Notícias não devolveu os parâmetros do link.");
+  if (!signature || !timestamp) throw new Error(`Google Notícias não devolveu os parâmetros do link (página: ${page.slice(0, 200).replace(/\s+/g, " ")})`);
   const inner = `["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"${id}",${timestamp},"${signature}"]`;
   const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fl2eSb", inner, null, "generic"]]]))}`;
   const response = await get("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
@@ -27,11 +27,10 @@ export async function resolveGoogleNewsUrl(link) {
     body
   });
   const text = await response.text();
-  const chunk = text.split("\n\n")[1];
-  const rows = JSON.parse(chunk);
-  const decoded = JSON.parse(rows[0][2]);
-  if (!decoded?.[1] || !/^https?:\/\//.test(decoded[1])) throw new Error("Endereço real da notícia não encontrado.");
-  return decoded[1];
+  // Procura o endereço dentro da resposta, qualquer que seja o formato exato.
+  const found = text.match(/garturlres\\",\\"(https?:[^\\"]+)/)?.[1];
+  if (!found) throw new Error(`Endereço real da notícia não encontrado (HTTP ${response.status}; sg=${signature.length}; resposta: ${text.slice(0, 300).replace(/\s+/g, " ")})`);
+  return JSON.parse(`"${found}"`);
 }
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’" };
