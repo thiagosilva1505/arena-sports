@@ -52,7 +52,7 @@ const LEAGUE_NAMES = [
   [67162, "germany", ["bundesliga"]], [115669, "italy", ["serie a"]]
 ];
 
-const BASE_TAGS = "#ArenaSports #futebol";
+const BASE_TAGS = "#ArenaSports";
 const SPORT_TAGS = {
   "Futebol": "#futebol #futebolbrasileiro", "Basquete": "#basquete #NBA",
   "Vôlei": "#volei", "Tênis": "#tenis", "Fórmula 1": "#F1 #Formula1"
@@ -154,7 +154,7 @@ async function buildAgenda() {
   }
   const lines = sections.map((s) => `🏆 ${s.league}\n${s.matches.map((m) => `${m.time} • ${m.home} x ${m.away}`).join("\n")}`);
   const tags = [...new Set(sections.map((s) => `#${s.tag}`))].join(" ");
-  const caption = `📅 AGENDA DE HOJE • ${fmt(now, { day: "2-digit", month: "2-digit" })}\n\n${lines.join("\n\n")}\n\n⏰ Horários de Brasília\n⚽ Placar ao vivo de todos os jogos no portal — link na bio!\n\n${BASE_TAGS} ${tags} #agendadojogos`;
+  const caption = `📅 AGENDA DE HOJE • ${fmt(now, { day: "2-digit", month: "2-digit" })}\n\n${lines.join("\n\n")}\n\n⏰ Horários de Brasília\n⚽ Placar ao vivo de todos os jogos no portal — link na bio!\n\n${BASE_TAGS} #futebol ${tags} #agendadojogos`;
   return { images, caption, label: "agenda" };
 }
 
@@ -230,7 +230,7 @@ async function buildStandings(state) {
       const leader = rows[0];
       summary = `🥇 ${leader.team} lidera com ${leader.points} pontos.\n\nTop 5:\n${rows.slice(0, 5).map((r) => `${r.rank}º ${r.team} — ${r.points} pts`).join("\n")}\n\n`;
     }
-    const caption = `📊 CLASSIFICAÇÃO • ${league.name} ${seasonLabel}\n\n${summary}Tabela completa e estatísticas no portal — link na bio!\n\n${BASE_TAGS} #${league.tag} #classificacao #tabela`;
+    const caption = `📊 CLASSIFICAÇÃO • ${league.name} ${seasonLabel}\n\n${summary}Tabela completa e estatísticas no portal — link na bio!\n\n${BASE_TAGS} #futebol #${league.tag} #classificacao #tabela`;
     return { images, caption, label: `classificacao-${league.tag.toLowerCase()}`, standingsIndex: index + 1 };
   }
   return null;
