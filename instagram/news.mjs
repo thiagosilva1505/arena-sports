@@ -1,5 +1,5 @@
 // Linha fina (resumo curto publicado pelo próprio site) de uma notícia do Google Notícias.
-// 1) descobre o endereço real da matéria a partir do link do Google Notícias;
+// 1) usa o link direto da matéria (feeds dos próprios veículos);
 // 2) lê o resumo da matéria (og:description / description / JSON-LD).
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
@@ -10,27 +10,11 @@ const get = (url, options = {}) => fetch(url, {
   headers: { "User-Agent": UA, "Accept-Language": "pt-BR,pt;q=0.9", ...(options.headers || {}) }
 });
 
-// O link do Google Notícias não redireciona direto: é preciso pedir o endereço ao próprio Google.
+// Links do Google Notícias não levam direto à matéria: nesses casos não há resumo.
 export async function resolveGoogleNewsUrl(link) {
   const url = new URL(link);
-  if (!/news\.google\.com$/.test(url.hostname)) return link;
-  const id = url.pathname.split("/").filter(Boolean).pop();
-  const page = await (await get(`https://news.google.com/rss/articles/${id}`)).text();
-  const signature = page.match(/data-n-a-sg="([^"]+)"/)?.[1];
-  const timestamp = page.match(/data-n-a-ts="([^"]+)"/)?.[1];
-  if (!signature || !timestamp) throw new Error(`Google Notícias não devolveu os parâmetros do link (página: ${page.slice(0, 200).replace(/\s+/g, " ")})`);
-  const inner = `["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"${id}",${timestamp},"${signature}"]`;
-  const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fl2eSb", inner]]]))}`;
-  const response = await get("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-    body
-  });
-  const text = await response.text();
-  // Procura o endereço dentro da resposta, qualquer que seja o formato exato.
-  const found = text.match(/garturlres\\",\\"(https?:[^\\"]+)/)?.[1];
-  if (!found) throw new Error(`Endereço real da notícia não encontrado (HTTP ${response.status}; sg=${signature.length}; resposta: ${text.slice(0, 300).replace(/\s+/g, " ")})`);
-  return JSON.parse(`"${found}"`);
+  if (/news\.google\.com$/.test(url.hostname)) throw new Error("link do Google Notícias não aponta direto para a matéria");
+  return link;
 }
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’" };
