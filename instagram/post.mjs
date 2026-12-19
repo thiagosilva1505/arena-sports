@@ -309,6 +309,10 @@ async function waitPublicUrl(url) {
 // ---------- Execução ----------
 async function main() {
   if (!["agenda", "news", "standings"].includes(TYPE)) throw new Error("Use --type agenda|news|standings");
+  if (!DRY_RUN && !IG_TOKEN) {
+    console.log("::warning::Segredo IG_ACCESS_TOKEN ainda não configurado; nada foi publicado.");
+    return;
+  }
   const state = readState();
   let post = null;
   if (TYPE === "agenda") {
