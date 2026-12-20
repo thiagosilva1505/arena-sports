@@ -16,6 +16,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-20T07:52:59.813Z",
+      "type": "classificacao-brasileirao",
+      "permalink": "6b278952425e7504c48cd68d"
+    },
+    {
       "at": "2026-12-20T04:45:40.793Z",
       "type": "noticia",
       "permalink": "6b275d6a8853afb10b097ca8"
@@ -35,5 +40,6 @@
       "type": "noticia",
       "permalink": "6b26d1928853afb10bdde216"
     }
-  ]
+  ],
+  "standingsIndex": 1
 }
