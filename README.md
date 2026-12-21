@@ -49,7 +49,7 @@ O cache fica na memória: quando o Render hiberna ou reinicia, ele começa vazio
 
 ## Posts automáticos no Instagram
 
-A pasta `instagram/` tem o robô que gera e publica os posts diários pelo workflow `.github/workflows/instagram.yml`. Ele roda de hora em hora e agenda no Buffer, para o horário exato (Brasília), os posts das próximas 3 horas; assim os atrasos do agendador do GitHub não mudam a hora do post:
+A pasta `instagram/` tem o robô que gera e publica os posts diários pelo workflow `.github/workflows/instagram.yml`. Ele roda nos horários abaixo e, a cada execução, agenda no Buffer para o horário exato (Brasília) o que já pode ser preparado — a agenda do dia seguinte sai na véspera — e publica na hora o que ficou para trás (até 3 h). A agenda é sempre o primeiro post do dia:
 
 | Horário | Post |
 | --- | --- |

@@ -391,7 +391,7 @@ const SLOTS = [
 // Com quanta antecedência cada tipo é preparado e agendado no Buffer.
 // A agenda sai na véspera (os jogos do dia seguinte já são conhecidos), para nunca falhar.
 const LOOKAHEAD = { agenda: 20 * 3600e3, news: 4 * 3600e3, standings: 3 * 3600e3 };
-const LATE_MS = 90 * 60 * 1000;          // horário que passou há até 1h30 sem post: publica na hora
+const LATE_MS = 3 * 3600 * 1000;         // horário que passou há até 3 h sem post: publica na hora
 const AGENDA_LATE_UNTIL_HOUR = 21;       // agenda atrasada ainda sai (na hora) até 21h, e antes de tudo
 
 const slotKey = (d, hour) => `${d.year}-${d.month}-${d.day} ${String(hour).padStart(2, "0")}h`;
