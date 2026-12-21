@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import { renderAgenda, renderNews, renderStandings } from "./render.mjs";
 import { publishWithBuffer } from "./buffer.mjs";
 import { fetchSummary } from "./news.mjs";
+import { readAllOutlets, isMensFootball, similar } from "./sources.mjs";
 
 const args = process.argv.slice(2);
 const arg = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -177,37 +178,47 @@ async function buildAgenda() {
   return { images, caption, label: "agenda" };
 }
 
-// Notícias de futebol feminino (o feed de futebol mistura as duas).
-const WOMENS_FOOTBALL = /\b(feminin[oa]s?|mulher(es)?|women|woman|wsl|nwsl|brasileir[aã]o\s+(a1|a2|a3)?\s*femin|sele[cç][aã]o\s+femin|copa\s+do\s+mundo\s+femin|libertadores\s+femin|jogadoras?|atletas?\s+mulheres|craques?\s+femin)\b/i;
-function isWomensFootball(title) { return WOMENS_FOOTBALL.test(normalizeTitle(title)); }
-const normalizeTitle = (t) => String(t || "").normalize("NFC");
+// Notícias: futebol masculino, dos feeds de ge, UOL Esporte, Folha, ESPN Brasil, Lance! e Terra.
+function trimSummary(text, max = 320) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > 80 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" ")).trim()}…`;
+}
 
 async function buildNews(state) {
-  const data = await api("/api/news");
+  const outlets = await readAllOutlets();
+  const debug = { feeds: outlets.map(({ outlet, url, items, tried }) => ({ outlet, url, items: items.length, tried })), candidates: [] };
   const posted = new Set(state.postedNews || []);
-  // Por enquanto, só futebol masculino (outras modalidades e o feminino entram depois).
-  const items = (data.response || []).filter((n) => n.title && n.link && n.sport === "Futebol" && !isWomensFootball(n.title));
-  const fresh = items.filter((n) => !posted.has(n.link) && !posted.has(normalize(n.title)));
-  if (!fresh.length) return null;
-  // Prefere a notícia mais recente que tenha resumo (linha fina) na matéria original.
-  let item = fresh[0], summary = "", debug = [];
-  for (const candidate of fresh.slice(0, 5)) {
-    try {
-      const found = await fetchSummary(candidate.link, candidate.title);
-      debug.push({ title: candidate.title, url: found.url, summary: found.summary });
-      if (found.summary) { item = candidate; summary = found.summary; break; }
-    } catch (error) {
-      debug.push({ title: candidate.title, error: error.message });
-      log(`resumo indisponível para "${candidate.title}": ${error.message}`);
-    }
+  const recentTitles = state.postedTitles || [];
+  const dayAgo = Date.now() - 36 * 3600 * 1000;
+  const items = outlets.flatMap((o) => o.items)
+    .filter((i) => Number.isNaN(i.date.getTime()) || i.date.getTime() >= dayAgo)
+    .filter(isMensFootball)
+    .filter((i) => !posted.has(i.link) && !posted.has(normalize(i.title)) && !recentTitles.some((t) => similar(t, i.title)))
+    .sort((a, b) => (b.date.getTime() || 0) - (a.date.getTime() || 0));
+  if (!items.length) {
+    log("Nenhuma notícia nova de futebol masculino nos feeds.");
+    if (DRY_RUN) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, "noticia-debug.json"), JSON.stringify(debug, null, 2)); }
+    return null;
   }
-  // Os títulos do Google Notícias terminam com " - Nome do veículo".
-  let title = item.title, source = item.source;
-  const suffix = title.match(/\s[-–]\s([^-–]+)$/);
-  if (suffix) { title = title.slice(0, suffix.index).trim(); source ||= suffix[1].trim(); }
-  const image = await renderNews({ title, sport: item.sport });
-  const caption = `📰 ${title}\n\n${summary ? `${summary}\n\n` : ""}${source ? `Fonte: ${source}\n` : ""}🔗 Acompanhe as notícias do dia no portal — link na bio!\n\n${BASE_TAGS} ${SPORT_TAGS[item.sport] || ""} #noticias #esportes`.replace(/ +/g, " ");
-  return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)], debug };
+
+  // Mais recente que tenha resumo: a linha fina do feed ou, se faltar, a da própria matéria.
+  let item = null, summary = "";
+  for (const candidate of items.slice(0, 8)) {
+    let text = candidate.summary;
+    const titleNorm = normalize(candidate.title);
+    if (!text || text.length < 40 || normalize(text).startsWith(titleNorm)) {
+      try { text = (await fetchSummary(candidate.link, candidate.title)).summary; } catch (error) { text = ""; }
+    }
+    debug.candidates.push({ source: candidate.source, title: candidate.title, link: candidate.link, summary: text });
+    if (text && text.length >= 40) { item = candidate; summary = trimSummary(text); break; }
+  }
+  if (!item) { item = items[0]; log("Nenhuma notícia recente com resumo; publicando só com o título."); }
+  const title = item.title.replace(/\s[-–|]\s(ge|UOL|Folha|ESPN|Lance!?|Terra)[^-–|]*$/i, "").trim();
+  const image = await renderNews({ title, sport: "Futebol" });
+  const caption = `📰 ${title}\n\n${summary ? `${summary}\n\n` : ""}Fonte: ${item.source}\n🔗 Acompanhe as notícias do dia no portal — link na bio!\n\n${BASE_TAGS} ${SPORT_TAGS.Futebol} #noticias #esportes`;
+  return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)], newsTitle: item.title, debug };
 }
 
 async function buildStandings(state) {
@@ -401,6 +412,7 @@ async function main() {
   }
 
   if (post.newsKey) next.postedNews = [...post.newsKey, ...(next.postedNews || [])].slice(0, 400);
+  if (post.newsTitle) next.postedTitles = [post.newsTitle, ...(next.postedTitles || [])].slice(0, 60);
   if (post.standingsIndex !== undefined) next.standingsIndex = post.standingsIndex;
   next.lastPosts = [{ at: new Date().toISOString(), type: post.label, permalink: result.permalink || result.id }, ...(next.lastPosts || [])].slice(0, 50);
   writeState(next);
