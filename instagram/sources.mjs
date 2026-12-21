@@ -32,6 +32,14 @@ function tag(block, names) {
   return "";
 }
 
+// Linha fina do feed sem listas de "leia também", imagens e legendas (o ge põe isso antes do texto).
+function leadText(raw) {
+  let html = String(raw || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  if (!/<[a-z]/i.test(html)) html = html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  html = html.replace(/<(ul|ol|figure|figcaption|table|script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<img[^>]*>/gi, " ");
+  return cleanText(html);
+}
+
 function parseFeed(xml) {
   const blocks = [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].map((m) => m[0]);
   const entries = blocks.length ? blocks : [...xml.matchAll(/<entry[\s>][\s\S]*?<\/entry>/gi)].map((m) => m[0]);
@@ -40,7 +48,7 @@ function parseFeed(xml) {
     return {
       title: cleanText(tag(b, ["title"])),
       link: link.trim(),
-      summary: cleanText(tag(b, ["description", "summary", "content:encoded", "content"])),
+      summary: leadText(tag(b, ["description", "summary", "content:encoded", "content"])),
       categories: [...b.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map((m) => cleanText(m[1])),
       date: new Date(cleanText(tag(b, ["pubDate", "published", "updated", "dc:date"])))
     };
