@@ -195,6 +195,7 @@ async function buildNews(state) {
   const items = outlets.flatMap((o) => o.items)
     .filter((i) => Number.isNaN(i.date.getTime()) || i.date.getTime() >= dayAgo)
     .filter(isMensFootball)
+    .filter((i) => !/\b(ao vivo|tempo real|minuto a minuto|live)\b/i.test(i.title))
     .filter((i) => !posted.has(i.link) && !posted.has(normalize(i.title)) && !recentTitles.some((t) => similar(t, i.title)))
     .sort((a, b) => (b.date.getTime() || 0) - (a.date.getTime() || 0));
   if (!items.length) {
@@ -205,7 +206,14 @@ async function buildNews(state) {
 
   // Mais recente que tenha resumo: a linha fina do feed ou, se faltar, a da própria matéria.
   let item = null, summary = "";
-  for (const candidate of items.slice(0, 8)) {
+  // Alterna entre os veículos (o mais recente de cada um primeiro) para nenhum dominar a escolha.
+  const queues = new Map();
+  for (const i of items) { if (!queues.has(i.source)) queues.set(i.source, []); queues.get(i.source).push(i); }
+  const mixed = [];
+  while (mixed.length < 24 && [...queues.values()].some((q) => q.length)) {
+    for (const q of queues.values()) if (q.length) mixed.push(q.shift());
+  }
+  for (const candidate of mixed) {
     let text = candidate.summary;
     const titleNorm = normalize(candidate.title);
     // Linha fina ausente, só com o título ou cortada pelo feed ("..."): busca a da matéria.
