@@ -487,6 +487,9 @@ async function plan() {
     }
     if (!post) {
       log(slot.type === "agenda" ? "sem jogos dos campeonatos principais nesse dia." : "nada para publicar nesse horário.");
+      // Agenda vazia preparada na véspera: confere de novo no próprio dia antes de desistir.
+      const today = (({ year, month, day }) => `${year}-${month}-${day}`)(dateParts());
+      if (slot.type === "agenda" && slot.day !== today) continue;
       if (!DRY_RUN) state.slots[slot.key] = { skipped: true, scheduledFor: new Date(slot.at).toISOString() };
       continue;
     }

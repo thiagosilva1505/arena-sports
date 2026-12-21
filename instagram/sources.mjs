@@ -64,7 +64,11 @@ async function readOutlet(outlet) {
   for (const url of outlet.urls) {
     try {
       const response = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml, text/xml, */*" }, signal: AbortSignal.timeout(20000), redirect: "follow" });
-      const xml = await response.text();
+      // Alguns feeds (ex.: Folha) usam ISO-8859-1: decodifica pela codificação declarada.
+      const bytes = Buffer.from(await response.arrayBuffer());
+      const head = bytes.subarray(0, 300).toString("latin1");
+      const charset = (response.headers.get("content-type")?.match(/charset=([\w-]+)/i)?.[1] || head.match(/encoding=["']([\w-]+)["']/i)?.[1] || "utf-8").toLowerCase();
+      const xml = new TextDecoder(/8859-1|latin1|1252/.test(charset) ? "windows-1252" : "utf-8").decode(bytes);
       const items = response.ok ? parseFeed(xml) : [];
       tried.push({ url, status: response.status, items: items.length });
       if (items.length) return { outlet: outlet.name, url, items: items.map((i) => ({ ...i, source: outlet.name })), tried };
