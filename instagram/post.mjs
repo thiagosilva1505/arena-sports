@@ -488,6 +488,14 @@ async function postNow() {
   log(`legenda:\n${post.caption}`);
   if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
   await send(post, state, null, files);
+  // Um post manual perto de um horário do mesmo tipo vale por esse horário.
+  const kind = post.label.startsWith("classificacao") ? "standings" : post.label === "agenda" ? "agenda" : "news";
+  state.slots ||= {};
+  for (const slot of upcomingSlots()) {
+    if (slot.type === kind && Math.abs(slot.at - Date.now()) <= LATE_MS && !state.slots[slot.key]) {
+      state.slots[slot.key] = { type: post.label, manual: true, scheduledFor: new Date(slot.at).toISOString() };
+    }
+  }
   writeState(state);
   pushMedia(`Histórico: ${post.label} publicado`);
 }
