@@ -1,23 +1,18 @@
 name: Posts do Instagram
 
-# Horários em UTC (Brasília = UTC-3). O GitHub pode atrasar alguns minutos.
-#   07h agenda de jogos | 09h, 12h, 15h, 18h, 21h notícias | 23h classificação
+# Roda de hora em hora (o agendador do GitHub pode atrasar horas). A cada execução o robô
+# prepara os posts dos próximos horários e os agenda no Buffer para o horário exato
+# (Brasília): 07h agenda | 09h, 12h, 15h, 18h, 21h notícias | 23h classificação.
 on:
   schedule:
-    - cron: "3 10 * * *"   # 07h - agenda
-    - cron: "3 12 * * *"   # 09h - notícia
-    - cron: "3 15 * * *"   # 12h - notícia
-    - cron: "3 18 * * *"   # 15h - notícia
-    - cron: "3 21 * * *"   # 18h - notícia
-    - cron: "3 0 * * *"    # 21h - notícia
-    - cron: "3 2 * * *"    # 23h - classificação
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       type:
-        description: "Tipo de post"
+        description: "plan = agendar os próximos horários; os outros publicam um post na hora"
         type: choice
-        options: [agenda, news, standings]
-        default: news
+        options: [plan, agenda, news, standings]
+        default: plan
       dry_run:
         description: "Modo de teste (só gera as imagens, não publica)"
         type: boolean
@@ -51,12 +46,7 @@ jobs:
       - name: Escolher o tipo de post
         id: kind
         run: |
-          case "${{ github.event.schedule }}" in
-            "3 10 * * *") type=agenda ;;
-            "3 2 * * *")  type=standings ;;
-            "")           type="${{ inputs.type }}" ;;
-            *)            type=news ;;
-          esac
+          if [ "${{ github.event_name }}" = "schedule" ]; then type=plan; else type="${{ inputs.type }}"; fi
           echo "type=$type" >> "$GITHUB_OUTPUT"
           echo "Tipo de post: $type"
 
@@ -118,7 +108,7 @@ jobs:
           path: instagram/preview
 
       - name: Renovar o token do Instagram (uma vez por dia)
-        if: ${{ github.event.schedule == '3 2 * * *' }}
+        if: ${{ github.event_name == 'schedule' }}
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}

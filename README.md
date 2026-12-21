@@ -49,12 +49,12 @@ O cache fica na memória: quando o Render hiberna ou reinicia, ele começa vazio
 
 ## Posts automáticos no Instagram
 
-A pasta `instagram/` tem o robô que gera e publica os posts diários, rodando pelo workflow `.github/workflows/instagram.yml` (horários de Brasília; o GitHub pode atrasar alguns minutos):
+A pasta `instagram/` tem o robô que gera e publica os posts diários pelo workflow `.github/workflows/instagram.yml`. Ele roda de hora em hora e agenda no Buffer, para o horário exato (Brasília), os posts das próximas 3 horas; assim os atrasos do agendador do GitHub não mudam a hora do post:
 
 | Horário | Post |
 | --- | --- |
 | 07h | Agenda de jogos do dia (carrossel se houver muitos jogos; sem jogos, publica uma notícia) |
-| 09h, 12h, 15h, 18h, 21h | Uma notícia por horário (nunca repete a mesma) |
+| 09h, 12h, 15h, 18h, 21h | Uma notícia de futebol masculino por horário (feeds de ge, UOL Esporte, Folha e Terra; linha fina da matéria na legenda; nunca repete a mesma) |
 | 23h | Classificação de um campeonato, em rodízio |
 
 Campeonatos: Brasileirão Série A, Copa do Brasil, Libertadores, Sul-Americana, Champions League, Europa League, Premier League, La Liga, Bundesliga e Serie A (Itália). A Copa do Brasil entra só na agenda, por não ter tabela de pontos.
@@ -63,5 +63,5 @@ Campeonatos: Brasileirão Série A, Copa do Brasil, Libertadores, Sul-Americana,
 - **Publicação:** pelo **Buffer** (plano grátis), que conecta o Instagram @portalarenasports pelo login do próprio Instagram, sem Página do Facebook. O robô envia as imagens e a legenda pela API do Buffer com publicação imediata (`shareNow`).
 - **Histórico:** o branch `instagram-media` guarda as imagens publicadas e o `state.json` (notícias já publicadas, vez de cada campeonato na classificação e o canal do Buffer).
 - **Configuração:** segredo `BUFFER_API_KEY` (chave criada em publish.buffer.com/settings/api, com as permissões de posts e de assets/upload). Opcional: `BUFFER_CHANNEL_NAME` se houver mais de um Instagram no Buffer. O caminho direto pela API do Instagram (`IG_ACCESS_TOKEN`) continua no código como alternativa.
-- **Teste:** Actions → Posts do Instagram → Run workflow, com "Modo de teste" marcado; as imagens ficam em Artifacts e nada é publicado.
+- **Teste:** Actions → Posts do Instagram → Run workflow. `plan` agenda os próximos horários; `agenda`, `news` e `standings` publicam um post na hora. Com "Modo de teste" marcado nada é publicado e as imagens ficam no branch `instagram-preview`.
 - **Rodar localmente:** `cd instagram && npm install && ARENA_API_BASE_URL=... node post.mjs --type news --dry-run`

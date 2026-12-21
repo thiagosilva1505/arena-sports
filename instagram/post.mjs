@@ -372,59 +372,125 @@ async function waitPublicUrl(url) {
 }
 
 // ---------- Execução ----------
+// Horários fixos (Brasília, UTC-3). O GitHub pode atrasar horas, então o robô roda de hora em hora
+// e agenda no Buffer, para o horário exato, os posts das próximas horas.
+const SLOTS = [
+  { hour: 7, type: "agenda" }, { hour: 9, type: "news" }, { hour: 12, type: "news" }, { hour: 15, type: "news" },
+  { hour: 18, type: "news" }, { hour: 21, type: "news" }, { hour: 23, type: "standings" }
+];
+const LOOKAHEAD_MS = 3 * 3600 * 1000;   // prepara até 3 h antes
+const LATE_MS = 90 * 60 * 1000;         // horário que passou há até 1h30 sem post: publica na hora
+
+function upcomingSlots(now = Date.now()) {
+  const slots = [];
+  for (const dayOffset of [-1, 0, 1]) {
+    const d = dateParts(new Date(now + dayOffset * 86400000));
+    for (const slot of SLOTS) {
+      const at = Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), slot.hour + 3, 0, 0);
+      if (at > now - LATE_MS && at <= now + LOOKAHEAD_MS) {
+        slots.push({ ...slot, at, key: `${d.year}-${d.month}-${d.day} ${String(slot.hour).padStart(2, "0")}h` });
+      }
+    }
+  }
+  return slots.sort((a, b) => a.at - b.at);
+}
+
+async function buildPost(type, state) {
+  let post = null;
+  if (type === "agenda") {
+    post = await buildAgenda();
+    if (!post) log("Nenhum jogo dos campeonatos principais hoje; uma notícia vai no lugar.");
+  }
+  if (type === "standings") post = await buildStandings(state);
+  if (!post && type !== "standings") post = await buildNews(state);
+  return post;
+}
+
+function saveFiles(post, stampDate) {
+  const p = dateParts(stampDate);
+  const stamp = `${p.year}-${p.month}-${p.day}`;
+  const folder = DRY_RUN ? OUT : path.join(MEDIA_DIR, "media", stamp);
+  fs.mkdirSync(folder, { recursive: true });
+  const base = `${p.hour}${p.minute}-${post.label}`;
+  const names = post.images.map((_, i) => `${base}${post.images.length > 1 ? `-${i + 1}` : ""}.jpg`);
+  post.images.forEach((buffer, i) => fs.writeFileSync(path.join(folder, names[i]), buffer));
+  fs.writeFileSync(path.join(folder, `${base}.txt`), post.caption);
+  if (DRY_RUN && post.debug) fs.writeFileSync(path.join(folder, `${base}-debug.json`), JSON.stringify(post.debug, null, 2));
+  log(`${post.images.length} imagem(ns) em ${folder}`);
+  return { stamp, names };
+}
+
+// Publica (ou agenda no Buffer para dueAt) e registra no histórico em memória.
+async function send(post, state, dueAt, files) {
+  let result;
+  if (BUFFER_KEY) {
+    const { target, post: sent } = await publishWithBuffer(BUFFER_KEY, post.images, post.caption, state.buffer, dueAt);
+    state.buffer = target;
+    result = { id: sent.id };
+    log(dueAt ? `agendado no Buffer para ${new Date(dueAt).toISOString()} (post ${sent.id})` : `enviado ao Buffer para publicar agora (post ${sent.id})`);
+  } else {
+    if (!MEDIA_BASE_URL) throw new Error("MEDIA_BASE_URL não definida.");
+    pushMedia(`Imagens do post ${post.label}`);
+    const urls = files.names.map((name) => `${MEDIA_BASE_URL}/media/${files.stamp}/${name}`);
+    for (const url of urls) await waitPublicUrl(url);
+    result = await publish(urls, post.caption);
+  }
+  if (post.newsKey) state.postedNews = [...post.newsKey, ...(state.postedNews || [])].slice(0, 400);
+  if (post.newsTitle) state.postedTitles = [post.newsTitle, ...(state.postedTitles || [])].slice(0, 60);
+  if (post.standingsIndex !== undefined) state.standingsIndex = post.standingsIndex;
+  state.lastPosts = [{ at: new Date(dueAt || Date.now()).toISOString(), type: post.label, id: result.permalink || result.id }, ...(state.lastPosts || [])].slice(0, 50);
+  return result;
+}
+
+// Modo agenda (execuções de hora em hora): garante um post para cada horário das próximas horas.
+async function plan() {
+  const state = readState();
+  state.slots ||= {};
+  const now = Date.now();
+  const slots = upcomingSlots(now).filter((slot) => !state.slots[slot.key]);
+  if (!slots.length) { log("Nenhum horário novo para preparar agora."); return; }
+  for (const slot of slots) {
+    const late = slot.at <= now;
+    log(`horário ${slot.key} (${slot.type})${late ? " — passou sem post; publicando agora" : ""}`);
+    const post = await buildPost(slot.type, state);
+    if (!post) { log("nada para publicar nesse horário."); if (!DRY_RUN) state.slots[slot.key] = { skipped: true }; continue; }
+    const files = saveFiles(post, new Date(slot.at));
+    if (DRY_RUN) { log(`legenda:\n${post.caption}`); continue; }
+    const dueAt = late || !BUFFER_KEY ? null : slot.at;
+    if (!BUFFER_KEY && !late) { log("sem Buffer não há agendamento; esse horário fica para a próxima execução."); continue; }
+    const result = await send(post, state, dueAt, files);
+    state.slots[slot.key] = { type: post.label, id: result.id, scheduledFor: new Date(slot.at).toISOString() };
+    writeState(state);
+    pushMedia(`Post ${post.label} ${late ? "publicado" : "agendado"} para ${slot.key}`);
+  }
+  // Guarda só os últimos dias de horários.
+  const cutoff = now - 4 * 86400000;
+  for (const [key, value] of Object.entries(state.slots)) {
+    if (value.scheduledFor && Date.parse(value.scheduledFor) < cutoff) delete state.slots[key];
+  }
+  if (!DRY_RUN) { writeState(state); pushMedia("Histórico: limpeza de horários antigos"); }
+}
+
+// Modo manual: um post de um tipo, publicado na hora.
+async function postNow() {
+  const state = readState();
+  const post = await buildPost(TYPE, state);
+  if (!post) { log("Nada para publicar agora."); return; }
+  const files = saveFiles(post, new Date());
+  log(`legenda:\n${post.caption}`);
+  if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
+  await send(post, state, null, files);
+  writeState(state);
+  pushMedia(`Histórico: ${post.label} publicado`);
+}
+
 async function main() {
-  if (!["agenda", "news", "standings"].includes(TYPE)) throw new Error("Use --type agenda|news|standings");
+  if (!["agenda", "news", "standings", "plan"].includes(TYPE)) throw new Error("Use --type plan|agenda|news|standings");
   if (!DRY_RUN && !BUFFER_KEY && !IG_TOKEN) {
     console.log("::warning::Segredo BUFFER_API_KEY (ou IG_ACCESS_TOKEN) ainda não configurado; nada foi publicado.");
     return;
   }
-  const state = readState();
-  let post = null;
-  if (TYPE === "agenda") {
-    post = await buildAgenda();
-    if (!post) log("Nenhum jogo dos campeonatos principais hoje; publicando uma notícia no lugar.");
-  }
-  if (TYPE === "standings") post = await buildStandings(state);
-  if (!post && TYPE !== "standings") post = await buildNews(state);
-  if (!post) { log("Nada para publicar agora."); return; }
-
-  const p = dateParts();
-  const stamp = `${p.year}-${p.month}-${p.day}`;
-  const folder = DRY_RUN ? OUT : path.join(MEDIA_DIR, "media", stamp);
-  fs.mkdirSync(folder, { recursive: true });
-  const names = post.images.map((_, i) => `${p.hour}${p.minute}-${post.label}${post.images.length > 1 ? `-${i + 1}` : ""}.jpg`);
-  post.images.forEach((buffer, i) => fs.writeFileSync(path.join(folder, names[i]), buffer));
-  fs.writeFileSync(path.join(folder, `${p.hour}${p.minute}-${post.label}.txt`), post.caption);
-  log(`${post.images.length} imagem(ns) gerada(s) em ${folder}`);
-  log(`legenda:\n${post.caption}`);
-  if (DRY_RUN) {
-    if (post.debug) fs.writeFileSync(path.join(folder, `${p.hour}${p.minute}-${post.label}-debug.json`), JSON.stringify(post.debug, null, 2));
-    log("Modo de teste: nada foi publicado.");
-    return;
-  }
-
-  let result;
-  const next = readState();
-  if (BUFFER_KEY) {
-    // Buffer: as imagens vão direto para o Buffer; o branch guarda só o histórico.
-    const { target, post: sent } = await publishWithBuffer(BUFFER_KEY, post.images, post.caption, next.buffer);
-    next.buffer = target;
-    result = { id: sent.id };
-    log(`enviado ao Buffer para publicar agora no Instagram (${target.channelName || target.channelId}); post ${sent.id}, status ${sent.status}`);
-  } else {
-    if (!MEDIA_BASE_URL) throw new Error("MEDIA_BASE_URL não definida.");
-    pushMedia(`Imagens do post ${post.label} ${stamp} ${p.hour}:${p.minute}`);
-    const urls = names.map((name) => `${MEDIA_BASE_URL}/media/${stamp}/${name}`);
-    for (const url of urls) await waitPublicUrl(url);
-    result = await publish(urls, post.caption);
-  }
-
-  if (post.newsKey) next.postedNews = [...post.newsKey, ...(next.postedNews || [])].slice(0, 400);
-  if (post.newsTitle) next.postedTitles = [post.newsTitle, ...(next.postedTitles || [])].slice(0, 60);
-  if (post.standingsIndex !== undefined) next.standingsIndex = post.standingsIndex;
-  next.lastPosts = [{ at: new Date().toISOString(), type: post.label, permalink: result.permalink || result.id }, ...(next.lastPosts || [])].slice(0, 50);
-  writeState(next);
-  pushMedia(`Histórico: ${post.label} publicado`);
+  if (TYPE === "plan") await plan(); else await postNow();
 }
 
 main().catch((error) => {

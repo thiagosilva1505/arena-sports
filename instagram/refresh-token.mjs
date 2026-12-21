@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 
 const token = process.env.IG_ACCESS_TOKEN;
-if (!token) { console.log("::warning::IG_ACCESS_TOKEN não definido."); process.exit(0); }
+if (!token) process.exit(0); // sem token direto do Instagram (publicação pelo Buffer): nada a renovar
 
 // Token de Página (login do Facebook) não expira: nada a renovar.
 const page = await fetch(`https://graph.facebook.com/v25.0/me?fields=instagram_business_account&access_token=${encodeURIComponent(token)}`)

@@ -58,7 +58,8 @@ async function uploadImage(key, organizationId, buffer, filename) {
   return asset.id;
 }
 
-export async function publishWithBuffer(key, images, caption, cached) {
+// dueAt (ms): agenda para o horário exato; sem dueAt, publica na hora.
+export async function publishWithBuffer(key, images, caption, cached, dueAt) {
   const target = await bufferChannel(key, cached);
   const assetIds = [];
   for (const [i, image] of images.entries()) {
@@ -75,7 +76,8 @@ export async function publishWithBuffer(key, images, caption, cached) {
       text: caption,
       channelId: target.channelId,
       schedulingType: "automatic",
-      mode: "shareNow",
+      mode: dueAt ? "customScheduled" : "shareNow",
+      ...(dueAt ? { dueAt: new Date(dueAt).toISOString() } : {}),
       assets: assetIds.map((id) => ({ image: { id } })),
       metadata: { instagram: { type: "post", shouldShareToFeed: true } }
     }
