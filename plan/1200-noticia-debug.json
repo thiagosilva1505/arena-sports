@@ -14,18 +14,13 @@
     },
     {
       "outlet": "UOL Esporte",
-      "url": null,
-      "items": 0,
+      "url": "https://rss.uol.com.br/feed/esporte.xml",
+      "items": 15,
       "tried": [
         {
           "url": "https://rss.uol.com.br/feed/esporte.xml",
           "status": 200,
-          "items": 0
-        },
-        {
-          "url": "https://www.uol.com.br/esporte/futebol/rss.xml",
-          "status": 404,
-          "items": 0
+          "items": 15
         }
       ]
     },
