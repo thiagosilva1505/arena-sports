@@ -1,0 +1,112 @@
+{
+  "feeds": [
+    {
+      "outlet": "ge",
+      "url": "https://ge.globo.com/rss/ge/futebol/",
+      "items": 100,
+      "tried": [
+        {
+          "url": "https://ge.globo.com/rss/ge/futebol/",
+          "status": 200,
+          "items": 100
+        }
+      ]
+    },
+    {
+      "outlet": "UOL Esporte",
+      "url": "https://rss.uol.com.br/feed/esporte.xml",
+      "items": 15,
+      "tried": [
+        {
+          "url": "https://rss.uol.com.br/feed/esporte.xml",
+          "status": 200,
+          "items": 15
+        }
+      ]
+    },
+    {
+      "outlet": "Folha",
+      "url": "https://feeds.folha.uol.com.br/esporte/rss091.xml",
+      "items": 100,
+      "tried": [
+        {
+          "url": "https://feeds.folha.uol.com.br/esporte/rss091.xml",
+          "status": 200,
+          "items": 100
+        }
+      ]
+    },
+    {
+      "outlet": "ESPN Brasil",
+      "url": null,
+      "items": 0,
+      "tried": [
+        {
+          "url": "https://www.espn.com.br/espn/rss/futebol/news",
+          "status": 202,
+          "items": 0
+        },
+        {
+          "url": "https://www.espn.com.br/espn/rss/news",
+          "status": 202,
+          "items": 0
+        },
+        {
+          "url": "https://www.espn.com.br/rss",
+          "status": 202,
+          "items": 0
+        }
+      ]
+    },
+    {
+      "outlet": "Lance!",
+      "url": null,
+      "items": 0,
+      "tried": [
+        {
+          "url": "https://www.lance.com.br/feed/",
+          "status": 404,
+          "items": 0
+        },
+        {
+          "url": "https://www.lance.com.br/rss.xml",
+          "status": 410,
+          "items": 0
+        },
+        {
+          "url": "https://www.lance.com.br/feed.xml",
+          "status": 404,
+          "items": 0
+        }
+      ]
+    },
+    {
+      "outlet": "Terra",
+      "url": "https://www.terra.com.br/esportes/futebol/rss.xml",
+      "items": 10,
+      "tried": [
+        {
+          "url": "https://www.terra.com.br/esportes/futebol/rss.xml",
+          "status": 200,
+          "items": 10
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "source": "Terra",
+      "title": "Regulamento da Conmebol prevê punição ao Santos por conta de Neymar, Escobar, Rony, Luan Peres, Lucas Veríssimo, Gustavo Henrique, Gabigol, Gabriel Menino, Barreal, Rodinei, Bontempo, Willian Arão, Igor Vinícius e Frías",
+      "link": "https://www.terra.com.br/esportes/santos/regulamento-da-conmebol-preve-punicao-ao-santos-por-conta-de-neymar-escobar-rony-luan-peres-lucas-verissimo-gustavo-henrique-gabigol-gabriel-menino-barreal-rodinei-bontempo-willian-arao-igor-vinicius-e-frias,ee7232a098d4f314bcf36720544849fbb7ju5vmk.html",
+      "summary": "",
+      "raw": "O Santos acumulou US$ 2,825 milhões (cerca de R$ 16,05 milhões) em premiações pela participação ..."
+    },
+    {
+      "source": "ge",
+      "title": "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG",
+      "link": "https://ge.globo.com/futebol/times/atletico-mg/noticia/2026/12/21/do-grupo-city-ao-bahia-quem-e-cadu-santoro-acertado-para-assumir-o-futebol-do-atletico-mg.ghtml",
+      "summary": "Atlético encerra negociações com Rodrigo Caetano, Boca Juniors tem interesse em Alan Franco Cadu Santoro vai assumir a direção de futebol do Atlético-MG - na vaga de Paulo Bracks, demitido pelo clube na primeira quinzena de dezembro. Natural de São Paulo, o profissional de 40 anos acumula experiência em funções exercidas no Grupo City. + 🔍 Adicione o ge nas suas fontes favoritas do Google Mais notícias do Atlético Quais são as posições mais carentes do Galo? Veja raio-x e vote Foram 13 anos trabalhando no conglomerado mundial de clubes fundado em 2013. O grupo é proprietário (total ou parcial) de 12 times, entre eles Bahia, Manchester City (Inglaterra), New York City (EUA), Girona (Espanha), Troyes (França) e Palermo (Itália). Traz na bagagem conhecimento em observação e recrutamento de jogadores. Santoro foi Chefe de Scouting e Recrutamento do Grupo City na América Latina. Demitido pelo Atlético, Paulo Bracks divulga relatório e defende trabalho à frente do clube Conduziu a compra de jovens que deram frutos técnicos e econômicos como Gabriel Jesus e Savinho. Este último revelado no Atlético. Foi adquirido inicialmente pelo Troyes, com passagens por PSV, Girona e Manchester City. Em julho de 2026, foi comprado pelo Tottenham por cerca de 100 milhões de euros (R$ 605 milhões na época). Cadu Santoro e Pep Guardiola no Bahia Rafael Rodrigues/EC Bahia Durante o período como scout, segundo o currículo apresentado pelo Bahia, teve relação direta na decisão de mais de 30 contratações do Manchester City, como Gabriel Jesus, Douglas Luiz, Kayky, Diego Rosa e Yan Couto. Além disso, a biografia apresentada no site do Bahia, diz que ele participou da montagem dos elencos do Yokohama Marinos campeão japonês em 2019 e 2022; do New York City campeão da Major League Soccer em 2021; e do Bolívar campeão boliviano em 2022. No fim da temporada de 2022, Cadu Santoro assumiu a direção de futebol do Bahia, substituindo Eduardo Freeland. O Tricolor estava em processo de adoção do modelo de Sociedade Anônima do Futebol (SAF), com o Grupo City à frente. Cadu Santoro apresenta Rogério Ceni como técnico do Bahia Walmir Cirne/AGIF + ✅ Clique aqui e siga o canal da torcida do Galo no WhatsApp! De acordo com o site do Bahia, a chegada teve como um dos principais objetivos “a aceleração do processo de implementação da SAF, com um profissional já identificado com a filosofia e os conceitos do City Football Group”. Cadu acertou com o Atlético um contrato de quatro anos para a reestruturação do departamento de futebol e implementação de processos com a expertise adquirida no Grupo City. Como diretor do Bahia, Cadu conquistou três campeonatos baianos e uma Copa do Nordeste, além da classificação para a Libertadores por três anos seguidos - a última diretamente para a fase de grupos. Santoro já havia ficado no radar do Atlético em outra oportunidade. No fim de 2024, seu nome foi avaliado pela SAF alvinegra. O Galo tinha Victor Bagy na função de diretor. A ideia era ter Cadu Santoro como uma espécie de CEO do futebol. Como Santoro se saiu no Bahia? A passagem de Cadu Santoro pelo Bahia durou quatro anos. Ruan Melo, jornalista do ge BA, detalhou o trabalho do dirigente: “Cadu Santoro foi o primeiro diretor do Bahia na era Grupo City. Ele chegou ainda durante o processo de transição para a SAF, mas foi uma escolha do Grupo, pois já trabalhava no conglomerado como diretor de scouting na América do Sul. Desde o início do trabalho, Cadu Santoro deixou clara a filosofia do Grupo City: aposta em jovens jogadores com potencial técnico e retorno financeiro. O primeiro ano foi de alto volume de contratações porque o clube vinha de acesso para a Série A: 25 novos jogadores, com média de idade de 24,8 anos. Os anos seguintes foram de volume menor, mas com maior investimento. O Bahia, de cara, mudou o patamar de investimento. No primeiro ano com Cadu Santoro foram gastos cerca de R$ 90 milhões em reforços. Ano a ano o Bahia foi superando o investimento feito. Mas a janela do Bahia que mais chamou a atenção e que Cadu ganhou mais elogios foi a de 2024. O Bahia não só apostou em jovens jogadores, mas também em atletas com potencial de ganho técnico imediato, casos de Jean Lucas e Caio Alexandre. Além disso, trouxe o veterano Everton Ribeiro para liderar o processo. O Bahia também recebeu críticas ao longo do processo por muitas dessas apostas. Alguns dos jovens jogadores escolhidos não vingaram e irritaram a torcida dentro de campo. Ainda assim, renderam ao clubes boas vendas, casos de Chaves e Lucho Rodriguez, por exemplo. O ponto de maior pressão foi na atual temporada, muito em função das eliminações precoces na Libertadores e Copa do Brasil. As quedas também mostraram fragilidades na montagem do elenco por parte da diretoria, que deixou lacunas e deu explicações pouco convincentes. A exemplo da saída de Gilberto e afirmação do zagueiro Marcos Victor como lateral direito. Outro ponto que irritou a torcida, mas que também fazia parte da filosofia do Grupo City, é o processo de crescimento do Bahia. Cadu e o Grupo sempre deixaram claro que a ideia era um projeto longo, com crescimento ano a ano, o que vai de encontro ao desejo de parte dos torcedores, que acreditaram ser possível uma evolução mais acelerada. De modo geral, foi uma passagem que atendeu aos objetivos traçados. O Bahia fez seus maiores investimentos e vendas nos últimos quatro anos. Ainda não se colocou com uma força para disputar títulos nacionais, mas alcançou suas principais metas no Campeonato Brasileiro, com subida de posição ano a ano e classificação para a Libertadores.” Assista: tudo sobre o Atlético no ge, na Globo e no Sportv 🎧 Ouça o podcast ge Atlético 🎧",
+      "raw": "  <![CDATA[ <img src=\"https://s2-ge.glbimg.com/iYqK5JK6jy_tgciitMreqcjt9-Q=/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2026/P/F/2R3ASqQHGO0sA6YAkLOA/55665015375-1c41da8973-5k.jpg\" /><br /> ]]>    Atlético encerra negociações com Rodrigo Caetano, Boca Juniors tem interesse em Alan Franco\nCadu Santoro vai assumir a direção de futebol do Atlético-MG - na vaga de Paulo Bracks, demitido pelo clube na primeira quinzena de dezembro. Natural de São Paulo, o profissional de 40 anos acumula experiência em funções exercidas no Grupo City.\n+ 🔍 Adicione o ge nas suas fontes favoritas do Google\nMais notícias do Atlético\nQuais são as posições mais carentes do Galo? Veja ra"
+    }
+  ]
+}
