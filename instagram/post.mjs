@@ -112,8 +112,9 @@ function writeState(state) {
 }
 
 // ---------- Montagem de cada tipo de post ----------
-async function buildAgenda() {
-  const data = await api("/api/fixtures");
+// date: "AAAA-MM-DD" (Brasília); sem data, hoje.
+async function buildAgenda(date) {
+  const data = await api(date ? `/api/fixtures?date=${date}` : "/api/fixtures");
   const fixtures = (data.response || [])
     .map((f) => ({ f, league: leagueOf(f) }))
     .filter(({ f, league }) => league && f.teams?.home && f.teams?.away && !["PST", "CANC", "ABD"].includes(f.fixture?.status?.short))
@@ -150,7 +151,7 @@ async function buildAgenda() {
   if (current.length) pages.push(current);
   const slides = pages.slice(0, 10);
 
-  const now = new Date();
+  const now = date ? new Date(`${date}T12:00:00-03:00`) : new Date();
   const dateLabel = fmt(now, { weekday: "long", day: "2-digit", month: "long" });
   const images = [];
   for (let i = 0; i < slides.length; i++) {
@@ -386,27 +387,34 @@ const SLOTS = [
   { hour: 7, type: "agenda" }, { hour: 9, type: "news" }, { hour: 12, type: "news" }, { hour: 15, type: "news" },
   { hour: 18, type: "news" }, { hour: 21, type: "news" }, { hour: 23, type: "standings" }
 ];
-const LOOKAHEAD_MS = 3 * 3600 * 1000;   // prepara até 3 h antes
-const LATE_MS = 90 * 60 * 1000;         // horário que passou há até 1h30 sem post: publica na hora
+// Com quanta antecedência cada tipo é preparado e agendado no Buffer.
+// A agenda sai na véspera (os jogos do dia seguinte já são conhecidos), para nunca falhar.
+const LOOKAHEAD = { agenda: 20 * 3600e3, news: 4 * 3600e3, standings: 3 * 3600e3 };
+const LATE_MS = 90 * 60 * 1000;          // horário que passou há até 1h30 sem post: publica na hora
+const AGENDA_LATE_UNTIL_HOUR = 21;       // agenda atrasada ainda sai (na hora) até 21h, e antes de tudo
+
+const slotKey = (d, hour) => `${d.year}-${d.month}-${d.day} ${String(hour).padStart(2, "0")}h`;
 
 function upcomingSlots(now = Date.now()) {
   const slots = [];
   for (const dayOffset of [-1, 0, 1]) {
     const d = dateParts(new Date(now + dayOffset * 86400000));
+    const day = `${d.year}-${d.month}-${d.day}`;
     for (const slot of SLOTS) {
       const at = Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), slot.hour + 3, 0, 0);
-      if (at > now - LATE_MS && at <= now + LOOKAHEAD_MS) {
-        slots.push({ ...slot, at, key: `${d.year}-${d.month}-${d.day} ${String(slot.hour).padStart(2, "0")}h` });
+      const lateLimit = slot.type === "agenda" ? Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), AGENDA_LATE_UNTIL_HOUR + 3) - at : LATE_MS;
+      if (at > now - lateLimit && at <= now + LOOKAHEAD[slot.type]) {
+        slots.push({ ...slot, at, day, key: slotKey(d, slot.hour), agendaKey: slotKey(d, 7) });
       }
     }
   }
   return slots.sort((a, b) => a.at - b.at);
 }
 
-async function buildPost(type, state) {
+async function buildPost(type, state, day) {
   let post = null;
   if (type === "agenda") {
-    post = await buildAgenda();
+    post = await buildAgenda(day);
     if (!post) log("Nenhum jogo dos campeonatos principais hoje; uma notícia vai no lugar.");
   }
   if (type === "standings") post = await buildStandings(state);
@@ -457,11 +465,30 @@ async function plan() {
   const now = Date.now();
   const slots = upcomingSlots(now).filter((slot) => !state.slots[slot.key]);
   if (!slots.length) { log("Nenhum horário novo para preparar agora."); return; }
+  const agendaFailed = new Set();
   for (const slot of slots) {
     const late = slot.at <= now;
+    // A agenda é sempre o primeiro post do dia: sem ela resolvida, nada mais daquele dia sai.
+    if (slot.type !== "agenda" && !state.slots[slot.agendaKey]) {
+      const agendaWindowOver = now >= Date.parse(`${slot.day}T${String(AGENDA_LATE_UNTIL_HOUR).padStart(2, "0")}:00:00-03:00`);
+      if (!agendaWindowOver || agendaFailed.has(slot.day)) {
+        log(`horário ${slot.key} aguarda a agenda do dia (${slot.agendaKey}).`);
+        continue;
+      }
+    }
     log(`horário ${slot.key} (${slot.type})${late ? " — passou sem post; publicando agora" : ""}`);
-    const post = await buildPost(slot.type, state);
-    if (!post) { log("nada para publicar nesse horário."); if (!DRY_RUN) state.slots[slot.key] = { skipped: true }; continue; }
+    let post;
+    try {
+      post = slot.type === "agenda" ? await buildAgenda(slot.day) : await buildPost(slot.type, state);
+    } catch (error) {
+      if (slot.type === "agenda") { agendaFailed.add(slot.day); log(`agenda de ${slot.day} falhou: ${error.message}`); continue; }
+      throw error;
+    }
+    if (!post) {
+      log(slot.type === "agenda" ? "sem jogos dos campeonatos principais nesse dia." : "nada para publicar nesse horário.");
+      if (!DRY_RUN) state.slots[slot.key] = { skipped: true, scheduledFor: new Date(slot.at).toISOString() };
+      continue;
+    }
     const files = saveFiles(post, new Date(slot.at));
     if (DRY_RUN) { log(`legenda:\n${post.caption}`); continue; }
     const dueAt = late || !BUFFER_KEY ? null : slot.at;
