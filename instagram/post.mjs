@@ -212,7 +212,12 @@ async function buildNews(state) {
     if (!text || text.length < 40 || normalize(text).startsWith(titleNorm) || /(\.\.\.|…)$/.test(text)) {
       const fromFeed = text;
       try { text = (await fetchSummary(candidate.link, candidate.title)).summary; } catch (error) { text = ""; }
-      if (!text && fromFeed && fromFeed.length >= 60) text = fromFeed.replace(/\s*(\.\.\.|…)$/, "…");
+    }
+    // Texto que termina cortado: fica até a última frase completa; sem frase completa, tenta a próxima notícia.
+    if (text && /(\.\.\.|…)$/.test(text)) {
+      const body = text.replace(/\s*(\.\.\.|…)$/, "");
+      const end = Math.max(body.lastIndexOf(". "), body.lastIndexOf("! "), body.lastIndexOf("? "));
+      text = end >= 40 ? body.slice(0, end + 1) : "";
     }
     debug.candidates.push({ source: candidate.source, title: candidate.title, link: candidate.link, summary: text });
     if (text && text.length >= 40) { item = candidate; summary = trimSummary(text); break; }
