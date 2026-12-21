@@ -16,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       type:
-        description: "plan = agendar os próximos horários; os outros publicam um post na hora"
+        description: "plan = agendar os próximos horários; custom = post do branch instagram-custom; os outros publicam um post na hora"
         type: choice
-        options: [plan, agenda, news, standings]
+        options: [plan, agenda, news, standings, custom]
         default: plan
       dry_run:
         description: "Modo de teste (só gera as imagens, não publica)"
@@ -69,6 +69,10 @@ jobs:
           fi
           git -C media-branch config user.name "arena-sports-bot"
           git -C media-branch config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Baixar o post personalizado
+        if: ${{ steps.kind.outputs.type == 'custom' }}
+        run: git clone --depth 1 --branch instagram-custom "https://github.com/${GITHUB_REPOSITORY}.git" custom-post
 
       - name: Gerar e publicar
         env:

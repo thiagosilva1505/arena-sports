@@ -531,14 +531,30 @@ async function postNow() {
   pushMedia(`Histórico: ${post.label} publicado`);
 }
 
+// Post personalizado: imagens (*.jpg, em ordem de nome) e legenda.txt do branch instagram-custom.
+async function postCustom() {
+  const dir = process.env.CUSTOM_DIR || "custom-post";
+  const files = fs.readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f)).sort();
+  if (!files.length) throw new Error(`Nenhuma imagem .jpg em ${dir}.`);
+  const caption = fs.readFileSync(path.join(dir, "legenda.txt"), "utf8").trim();
+  const post = { images: files.map((f) => fs.readFileSync(path.join(dir, f))), caption, label: "personalizado" };
+  const state = readState();
+  const saved = saveFiles(post, new Date());
+  log(`${files.length} imagem(ns): ${files.join(", ")}\nlegenda:\n${caption}`);
+  if (DRY_RUN) { log("Modo de teste: nada foi publicado."); return; }
+  await send(post, state, null, saved);
+  writeState(state);
+  pushMedia("Histórico: post personalizado publicado");
+}
+
 async function main() {
-  if (!["agenda", "news", "standings", "plan"].includes(TYPE)) throw new Error("Use --type plan|agenda|news|standings");
+  if (!["agenda", "news", "standings", "plan", "custom"].includes(TYPE)) throw new Error("Use --type plan|agenda|news|standings|custom");
   if (!DRY_RUN && !BUFFER_KEY && !IG_TOKEN) {
     console.log("::warning::Segredo BUFFER_API_KEY (ou IG_ACCESS_TOKEN) ainda não configurado; nada foi publicado.");
     return;
   }
   try {
-    if (TYPE === "plan") await plan(); else await postNow();
+    if (TYPE === "plan") await plan(); else if (TYPE === "custom") await postCustom(); else await postNow();
   } finally {
     if (DRY_RUN) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, "log.txt"), LOG.join("\n")); }
   }
