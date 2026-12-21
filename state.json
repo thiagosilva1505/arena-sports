@@ -26,6 +26,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-21T08:43:32.426Z",
+      "type": "classificacao-libertadores",
+      "permalink": "6b28e6aa30e66d73ec7f4916"
+    },
+    {
       "at": "2026-12-21T05:18:29.895Z",
       "type": "noticia",
       "permalink": "6b28b69c1ade8fa540e8d89a"
@@ -81,5 +86,5 @@
       "permalink": "6b26d1928853afb10bdde216"
     }
   ],
-  "standingsIndex": 1
+  "standingsIndex": 2
 }
