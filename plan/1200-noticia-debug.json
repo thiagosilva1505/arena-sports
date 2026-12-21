@@ -1,0 +1,141 @@
+{
+  "feeds": [
+    {
+      "outlet": "ge",
+      "url": "https://ge.globo.com/rss/ge/futebol/",
+      "items": 100,
+      "tried": [
+        {
+          "url": "https://ge.globo.com/rss/ge/futebol/",
+          "status": 200,
+          "items": 100
+        }
+      ]
+    },
+    {
+      "outlet": "UOL Esporte",
+      "url": "https://rss.uol.com.br/feed/esporte.xml",
+      "items": 15,
+      "tried": [
+        {
+          "url": "https://rss.uol.com.br/feed/esporte.xml",
+          "status": 200,
+          "items": 15
+        }
+      ]
+    },
+    {
+      "outlet": "Folha",
+      "url": "https://feeds.folha.uol.com.br/esporte/rss091.xml",
+      "items": 100,
+      "tried": [
+        {
+          "url": "https://feeds.folha.uol.com.br/esporte/rss091.xml",
+          "status": 200,
+          "items": 100
+        }
+      ]
+    },
+    {
+      "outlet": "ESPN Brasil",
+      "url": "https://www.espn.com.br/espn/rss/news",
+      "items": 33,
+      "tried": [
+        {
+          "url": "https://www.espn.com.br/espn/rss/futebol/news",
+          "status": 404,
+          "items": 0
+        },
+        {
+          "url": "https://www.espn.com.br/espn/rss/news",
+          "status": 200,
+          "items": 33
+        }
+      ]
+    },
+    {
+      "outlet": "Lance!",
+      "url": null,
+      "items": 0,
+      "tried": [
+        {
+          "url": "https://www.lance.com.br/feed/",
+          "status": 404,
+          "items": 0
+        },
+        {
+          "url": "https://www.lance.com.br/rss.xml",
+          "status": 410,
+          "items": 0
+        },
+        {
+          "url": "https://www.lance.com.br/feed.xml",
+          "status": 404,
+          "items": 0
+        }
+      ]
+    },
+    {
+      "outlet": "Terra",
+      "url": "https://www.terra.com.br/esportes/futebol/rss.xml",
+      "items": 10,
+      "tried": [
+        {
+          "url": "https://www.terra.com.br/esportes/futebol/rss.xml",
+          "status": 200,
+          "items": 10
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "source": "ESPN Brasil",
+      "title": "Mercado da bola AO VIVO: siga em tempo real as contratações do principais times do Brasil e do mundo",
+      "link": "https://www.espn.com.br/futebol/mercado-da-bola/artigo/_/id/17630251/mercado-da-bola-ao-vivo-siga-contratacoes-principais-times-brasil-e-mundo-tempo-real",
+      "summary": ""
+    },
+    {
+      "source": "ESPN Brasil",
+      "title": "Tottenham e Trabzonspor têm princípio de acordo por Richarlison",
+      "link": "https://www.espn.com.br/futebol/mercado-da-bola/artigo/_/id/17664827/tottenham-trabzonspor-tem-principio-acordo-richarlison",
+      "summary": ""
+    },
+    {
+      "source": "ESPN Brasil",
+      "title": "Grêmio inclui jovem em tentativa de tirar Luiz Araújo do Flamengo",
+      "link": "https://www.espn.com.br/futebol/gremio/artigo/_/id/17665135/gremio-inclui-jovem-em-tentativa-de-tirar-luiz-araujo-do-flamengo",
+      "summary": ""
+    },
+    {
+      "source": "ESPN Brasil",
+      "title": "OPINIÃO DE PAULO COBOS | Corinthians e Manchester United têm muito em comum (e não é nada bom)",
+      "link": "https://www.espn.com.br/futebol/corinthians/artigo/_/id/17665133/opiniao-corinthians-manchester-united-tem-muito-comum-nao-nada-bom",
+      "summary": ""
+    },
+    {
+      "source": "ESPN Brasil",
+      "title": "Vini Jr e Endrick entram no fim, Mbappé brilha, e Real Madrid passa por cima do La Coruña",
+      "link": "https://www.espn.com.br/futebol/laliga/artigo/_/id/17662630/vini-jr-endrick-entram-fim-mbappe-brilha-real-madrid-passa-cima-la-coruna",
+      "summary": ""
+    },
+    {
+      "source": "ESPN Brasil",
+      "title": "Mourinho abre o jogo sobre Vini Jr reserva no Real Madrid: 'Deixar um dos melhores do mundo no banco dói o coração'",
+      "link": "https://www.espn.com.br/futebol/artigo/_/id/17664945/mourinho-abre-jogo-vini-jr-reserva-real-madrid-deixar-melhores-mundo-banco-doi-coracao",
+      "summary": ""
+    },
+    {
+      "source": "Terra",
+      "title": "Regulamento da Conmebol prevê punição ao Santos por conta de Neymar, Escobar, Rony, Luan Peres, Lucas Veríssimo, Gustavo Henrique, Gabigol, Gabriel Menino, Barreal, Rodinei, Bontempo, Willian Arão, Igor Vinícius e Frías",
+      "link": "https://www.terra.com.br/esportes/santos/regulamento-da-conmebol-preve-punicao-ao-santos-por-conta-de-neymar-escobar-rony-luan-peres-lucas-verissimo-gustavo-henrique-gabigol-gabriel-menino-barreal-rodinei-bontempo-willian-arao-igor-vinicius-e-frias,ee7232a098d4f314bcf36720544849fbb7ju5vmk.html",
+      "summary": ""
+    },
+    {
+      "source": "Terra",
+      "title": "Regulamento da Conmebol prevê punição ao Grêmio por conta de Noriega, Carlos Vinícius, Marlon, Nardoni, Gabriel Mec, Leonel Pérez, Kannemann, Viery, Wagner Leonardo, Pavón, Marcos Rocha, Monsalve, Enamorado, Gabriel Grando, Dodi e Riquelme",
+      "link": "https://www.terra.com.br/esportes/gremio/regulamento-da-conmebol-preve-punicao-ao-gremio-por-conta-de-noriega-carlos-vinicius-marlon-nardoni-gabriel-mec-leonel-perez-kannemann-viery-wagner-leonardo-pavon-marcos-rocha-monsalve-enamorado-gabriel-grando-dodi-e-riquelme,5202de06c2cad3ffafafab8cb9344113vtmk5fh4.html",
+      "summary": ""
+    }
+  ]
+}
