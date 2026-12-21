@@ -66,7 +66,8 @@ const SPORT_TAGS = {
 };
 
 const normalize = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const log = (...m) => console.log(`[instagram]`, ...m);
+const LOG = [];
+const log = (...m) => { LOG.push(m.join(" ")); console.log(`[instagram]`, ...m); };
 
 function leagueOf(fixture) {
   const id = Number(fixture.league?.id);
@@ -533,7 +534,11 @@ async function main() {
     console.log("::warning::Segredo BUFFER_API_KEY (ou IG_ACCESS_TOKEN) ainda não configurado; nada foi publicado.");
     return;
   }
-  if (TYPE === "plan") await plan(); else await postNow();
+  try {
+    if (TYPE === "plan") await plan(); else await postNow();
+  } finally {
+    if (DRY_RUN) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, "log.txt"), LOG.join("\n")); }
+  }
 }
 
 main().catch((error) => {
