@@ -37,7 +37,10 @@ function leadText(raw) {
   let html = String(raw || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
   if (!/<[a-z]/i.test(html)) html = html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   html = html.replace(/<(ul|ol|figure|figcaption|table|script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<img[^>]*>/gi, " ");
-  return cleanText(html);
+  // Separa em linhas/parágrafos e fica com o primeiro que é um texto corrido (frase completa).
+  const lines = html.split(/\n|<br\s*\/?>|<\/p>/i).map(cleanText).filter(Boolean);
+  const lead = lines.find((l) => l.length >= 60 && /[.!?…"”]$/.test(l) && !/^\+|leia (tamb[eé]m|mais)|mais not[ií]cias|adicione o/i.test(l));
+  return lead || cleanText(html);
 }
 
 function parseFeed(xml) {
