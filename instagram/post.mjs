@@ -227,7 +227,7 @@ async function buildNews(state) {
       const end = Math.max(body.lastIndexOf(". "), body.lastIndexOf("! "), body.lastIndexOf("? "));
       text = end >= 40 ? body.slice(0, end + 1) : "";
     }
-    debug.candidates.push({ source: candidate.source, title: candidate.title, link: candidate.link, summary: text });
+    debug.candidates.push({ source: candidate.source, title: candidate.title, link: candidate.link, summary: text, raw: candidate.raw });
     if (text && text.length >= 40) { item = candidate; summary = trimSummary(text); break; }
   }
   if (!item) { item = items[0]; log("Nenhuma notícia recente com resumo; publicando só com o título."); }

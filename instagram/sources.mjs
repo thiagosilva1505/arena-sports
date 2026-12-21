@@ -49,6 +49,7 @@ function parseFeed(xml) {
       title: cleanText(tag(b, ["title"])),
       link: link.trim(),
       summary: leadText(tag(b, ["description", "summary", "content:encoded", "content"])),
+      raw: tag(b, ["description", "summary", "content:encoded", "content"]).slice(0, 700),
       categories: [...b.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map((m) => cleanText(m[1])),
       date: new Date(cleanText(tag(b, ["pubDate", "published", "updated", "dc:date"])))
     };
