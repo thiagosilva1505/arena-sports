@@ -208,8 +208,11 @@ async function buildNews(state) {
   for (const candidate of items.slice(0, 8)) {
     let text = candidate.summary;
     const titleNorm = normalize(candidate.title);
-    if (!text || text.length < 40 || normalize(text).startsWith(titleNorm)) {
+    // Linha fina ausente, só com o título ou cortada pelo feed ("..."): busca a da matéria.
+    if (!text || text.length < 40 || normalize(text).startsWith(titleNorm) || /(\.\.\.|…)$/.test(text)) {
+      const fromFeed = text;
       try { text = (await fetchSummary(candidate.link, candidate.title)).summary; } catch (error) { text = ""; }
+      if (!text && fromFeed && fromFeed.length >= 60) text = fromFeed.replace(/\s*(\.\.\.|…)$/, "…");
     }
     debug.candidates.push({ source: candidate.source, title: candidate.title, link: candidate.link, summary: text });
     if (text && text.length >= 40) { item = candidate; summary = trimSummary(text); break; }
