@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/atletico-mg/noticia/2026/12/21/do-grupo-city-ao-bahia-quem-e-cadu-santoro-acertado-para-assumir-o-futebol-do-atletico-mg.ghtml",
+    "do grupo city ao bahia: quem e cadu santoro, acertado para assumir o futebol do atletico-mg",
     "https://www.terra.com.br/esportes/futebol/prefeito-revela-possivel-final-da-libertadores-no-maracana,978ee81c1c414e538ff2caae3798bdcfil9r4jfm.html",
     "prefeito revela possivel final da libertadores no maracana",
     "https://news.google.com/rss/articles/CBMipAFBVV95cUxPSW8yUDFDSnBhTHN1SWYwX013M2pZYU9sZC1kbDdESnN1VmhHS3UzYlNPM2o0UkUzSVUzWHVpY09XN2huZzR3ZTlMbzNPdWx5MFBRZUtxLVpvSHlkNFZIdFJqOE13dUN2S2VoXzVDcXBiZE1KNk5xUmFxcGo4ME9yRHJiTFc1SXpoWmhMWEw5elFqMlo2R2dGOEVVSlRWT2pGM3Uwcw?oc=5",
@@ -27,6 +29,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-21T18:00:00.000Z",
+      "type": "noticia",
+      "id": "6b294bc0bf68bf060f6171e5"
+    },
     {
       "at": "2026-12-21T15:25:47.984Z",
       "type": "noticia",
@@ -95,6 +102,7 @@
   ],
   "standingsIndex": 2,
   "postedTitles": [
+    "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG",
     "Prefeito revela possível final da Libertadores no Maracanã"
   ],
   "slots": {
@@ -102,6 +110,11 @@
       "type": "noticia",
       "manual": true,
       "scheduledFor": "2026-12-21T15:00:00.000Z"
+    },
+    "2026-12-21 15h": {
+      "type": "noticia",
+      "id": "6b294bc0bf68bf060f6171e5",
+      "scheduledFor": "2026-12-21T18:00:00.000Z"
     }
   }
 }
