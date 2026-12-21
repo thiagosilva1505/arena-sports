@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/mexico/ex-corinthians-e-anunciado-como-novo-tecnico-do-tigres-do-mexico,889a6e17b45817a92d371f88d0fe80aa1jo3jzuj.html",
+    "ex-corinthians e anunciado como novo tecnico do tigres, do mexico",
     "https://ge.globo.com/futebol/times/atletico-mg/noticia/2026/12/21/do-grupo-city-ao-bahia-quem-e-cadu-santoro-acertado-para-assumir-o-futebol-do-atletico-mg.ghtml",
     "do grupo city ao bahia: quem e cadu santoro, acertado para assumir o futebol do atletico-mg",
     "https://www.terra.com.br/esportes/futebol/prefeito-revela-possivel-final-da-libertadores-no-maracana,978ee81c1c414e538ff2caae3798bdcfil9r4jfm.html",
@@ -29,6 +31,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-21T21:00:00.000Z",
+      "type": "noticia",
+      "id": "6b296e26bed1ad5fc9fac0ab"
+    },
     {
       "at": "2026-12-21T18:00:00.000Z",
       "type": "noticia",
@@ -102,6 +109,7 @@
   ],
   "standingsIndex": 2,
   "postedTitles": [
+    "Ex-Corinthians é anunciado como novo técnico do Tigres, do México",
     "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG",
     "Prefeito revela possível final da Libertadores no Maracanã"
   ],
@@ -120,6 +128,11 @@
       "skipped": true,
       "note": "agenda de 21/12 não saiu (planejador entrou depois das 07h)",
       "scheduledFor": "2026-12-21T10:00:00.000Z"
+    },
+    "2026-12-21 18h": {
+      "type": "noticia",
+      "id": "6b296e26bed1ad5fc9fac0ab",
+      "scheduledFor": "2026-12-21T21:00:00.000Z"
     }
   }
 }
