@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { renderAgenda, renderNews, renderStandings } from "./render.mjs";
-import { publishWithBuffer } from "./buffer.mjs";
+import { publishWithBuffer, deleteBufferPost } from "./buffer.mjs";
 import { fetchSummary } from "./news.mjs";
 import { readAllOutlets, isMensFootball, similar } from "./sources.mjs";
 
@@ -23,6 +23,10 @@ const arg = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? arg
 const TYPE = arg("type");
 const DRY_RUN = args.includes("--dry-run");
 const OUT = arg("out") || "out";
+// Opcionais: --league <campeonato> força a classificação de um campeonato (ex.: PremierLeague);
+// --slot <HHh> troca o post já agendado nesse horário de hoje por este (ex.: 23h).
+const LEAGUE = (arg("league") || process.env.FORCE_LEAGUE || "").trim();
+const SLOT = (arg("slot") || process.env.REPLACE_SLOT || "").trim();
 
 const API = String(process.env.ARENA_API_BASE_URL || "").replace(/\/+$/, "");
 const MEDIA_DIR = process.env.MEDIA_DIR || "media-branch";
@@ -239,9 +243,12 @@ async function buildNews(state) {
   return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)], newsTitle: item.title, debug };
 }
 
-async function buildStandings(state) {
-  const tables = LEAGUES.filter((l) => l.table);
-  const start = Number(state.standingsIndex || 0) % tables.length;
+async function buildStandings(state, forced = LEAGUE) {
+  const all = LEAGUES.filter((l) => l.table);
+  const want = normalize(forced).replace(/[^a-z0-9]/g, "");
+  const tables = forced ? all.filter((l) => [l.tag, l.name].some((n) => normalize(n).replace(/[^a-z0-9]/g, "") === want)) : all;
+  if (forced && !tables.length) throw new Error(`Campeonato "${forced}" não encontrado. Use: ${all.map((l) => l.tag).join(", ")}`);
+  const start = forced ? 0 : Number(state.standingsIndex || 0) % tables.length;
   const year = Number(dateParts().year);
   for (let step = 0; step < tables.length; step++) {
     const index = (start + step) % tables.length;
@@ -295,7 +302,7 @@ async function buildStandings(state) {
       summary = `🥇 ${leader.team} lidera com ${leader.points} pontos.\n\nTop 5:\n${rows.slice(0, 5).map((r) => `${r.rank}º ${r.team} — ${r.points} pts`).join("\n")}\n\n`;
     }
     const caption = `📊 CLASSIFICAÇÃO • ${league.name} ${seasonLabel}\n\n${summary}Tabela completa e estatísticas no portal — link na bio!\n\n${BASE_TAGS} #futebol #${league.tag} #classificacao #tabela`;
-    return { images, caption, label: `classificacao-${league.tag.toLowerCase()}`, standingsIndex: index + 1 };
+    return { images, caption, label: `classificacao-${league.tag.toLowerCase()}`, ...(forced ? {} : { standingsIndex: all.indexOf(league) + 1 }) };
   }
   return null;
 }
@@ -513,6 +520,7 @@ async function plan() {
 // Modo manual: um post de um tipo, publicado na hora.
 async function postNow() {
   const state = readState();
+  if (SLOT) return replaceSlot(state);
   const post = await buildPost(TYPE, state);
   if (!post) { log("Nada para publicar agora."); return; }
   const files = saveFiles(post, new Date());
@@ -529,6 +537,33 @@ async function postNow() {
   }
   writeState(state);
   pushMedia(`Histórico: ${post.label} publicado`);
+}
+
+// Troca o post agendado num horário de hoje (ex.: 23h) por um novo do tipo pedido.
+async function replaceSlot(state) {
+  const hour = Number(SLOT.replace(/\D/g, ""));
+  const d = dateParts();
+  const key = slotKey(d, hour);
+  const at = Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), hour + 3, 0, 0);
+  if (at <= Date.now()) throw new Error(`O horário ${key} já passou.`);
+  const old = state.slots?.[key];
+  const post = await buildPost(TYPE, state);
+  if (!post) { log("Nada para publicar."); return; }
+  const files = saveFiles(post, new Date(at));
+  log(`legenda:\n${post.caption}`);
+  if (DRY_RUN) { log(`Modo de teste: substituiria ${key} (${old?.type || "vazio"}).`); return; }
+  if (old?.id && BUFFER_KEY) {
+    await deleteBufferPost(BUFFER_KEY, old.id);
+    log(`post anterior de ${key} (${old.type}) removido do Buffer`);
+    // A classificação trocada volta a ser a próxima do rodízio.
+    const tag = old.type?.startsWith("classificacao-") ? old.type.slice(14) : "";
+    const idx = LEAGUES.filter((l) => l.table).findIndex((l) => l.tag.toLowerCase() === tag);
+    if (idx >= 0) state.standingsIndex = idx;
+  }
+  const result = await send(post, state, at, files);
+  state.slots[key] = { type: post.label, id: result.id, scheduledFor: new Date(at).toISOString() };
+  writeState(state);
+  pushMedia(`Horário ${key} trocado para ${post.label}`);
 }
 
 // Post personalizado: imagens (*.jpg, em ordem de nome) e legenda.txt do branch instagram-custom.

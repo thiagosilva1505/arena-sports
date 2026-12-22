@@ -85,3 +85,13 @@ export async function publishWithBuffer(key, images, caption, cached, dueAt) {
   if (!createPost?.post) throw new Error(`Buffer recusou o post: ${createPost?.message || "sem detalhes"}`);
   return { target, post: createPost.post };
 }
+
+// Remove um post (agendado) do Buffer.
+export async function deleteBufferPost(key, id) {
+  const { deletePost } = await gql(key, `
+    mutation($input: DeletePostInput!) {
+      deletePost(input: $input) { __typename ... on MutationError { message } }
+    }`, { input: { id } });
+  if (deletePost?.message) throw new Error(`Buffer não removeu o post ${id}: ${deletePost.message}`);
+  return true;
+}

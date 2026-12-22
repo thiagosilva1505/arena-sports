@@ -21,6 +21,14 @@ on:
         type: choice
         options: [plan, agenda, news, standings, custom]
         default: plan
+      league:
+        description: "Classificação de um campeonato específico (ex.: PremierLeague, LaLiga, Brasileirao) — opcional"
+        type: string
+        default: ""
+      slot:
+        description: "Trocar o post já agendado neste horário de hoje (ex.: 23h) — opcional"
+        type: string
+        default: ""
       dry_run:
         description: "Modo de teste (só gera as imagens, não publica)"
         type: boolean
@@ -82,6 +90,8 @@ jobs:
           BUFFER_CHANNEL_NAME: ${{ vars.BUFFER_CHANNEL_NAME }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           MEDIA_DIR: media-branch
+          FORCE_LEAGUE: ${{ inputs.league }}
+          REPLACE_SLOT: ${{ inputs.slot }}
           MEDIA_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/instagram-media
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
