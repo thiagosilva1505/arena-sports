@@ -1,18 +1,19 @@
 name: Posts do Instagram
 
-# Mesmos horários dos primeiros dias (UTC; Brasília = UTC-3). O GitHub pode atrasar.
-# A cada execução o robô agenda no Buffer, para o horário exato, o que já pode ser preparado
-# (a agenda do dia seguinte sai na véspera) e publica na hora o que ficou para trás.
+# Uma execução ~1h20 antes de cada horário de post (UTC; Brasília = UTC-3), longe da virada
+# da hora, quando o GitHub mais atrasa ou descarta execuções agendadas. Cada execução agenda no
+# Buffer, para o horário exato, o que já pode ser preparado (a agenda do dia seguinte sai na
+# véspera) e publica na hora o que ficou para trás.
 #   07h agenda | 09h, 12h, 15h, 18h, 21h notícias | 23h classificação
 on:
   schedule:
-    - cron: "3 10 * * *"   # 07h
-    - cron: "3 12 * * *"   # 09h
-    - cron: "3 15 * * *"   # 12h
-    - cron: "3 18 * * *"   # 15h
-    - cron: "3 21 * * *"   # 18h
-    - cron: "3 0 * * *"    # 21h
-    - cron: "3 2 * * *"    # 23h
+    - cron: "41 8 * * *"    # 05h41 (prepara 07h e 09h)
+    - cron: "41 10 * * *"   # 07h41 (09h)
+    - cron: "41 13 * * *"   # 10h41 (12h)
+    - cron: "41 16 * * *"   # 13h41 (15h)
+    - cron: "41 19 * * *"   # 16h41 (18h)
+    - cron: "41 22 * * *"   # 19h41 (21h)
+    - cron: "41 0 * * *"    # 21h41 (23h e agenda do dia seguinte)
   workflow_dispatch:
     inputs:
       type:
