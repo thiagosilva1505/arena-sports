@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/12/22/a-caminho-do-palmeiras-lucas-barbosa-encontra-ademir-da-guia-prazer-em-te-conhecer-idolo.ghtml",
+    "a caminho do palmeiras, lucas barbosa encontra ademir da guia: \"prazer em te conhecer, idolo\"",
     "https://ge.globo.com/futebol/times/sao-paulo/noticia/2026/12/22/guanaes-se-reune-com-cicero-souza-pela-primeira-vez-no-ct-do-sao-paulo.ghtml",
     "guanaes se reune com cicero souza pela primeira vez no ct do sao paulo",
     "https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/noticia/2026/12/21/santos-anuncia-a-renovacao-de-contrato-de-neymar.ghtml",
@@ -41,6 +43,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-22T21:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2ab616fa9d6c9e04967e8c"
+    },
     {
       "at": "2026-12-22T18:00:00.000Z",
       "type": "noticia",
@@ -169,6 +176,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "A caminho do Palmeiras, Lucas Barbosa encontra Ademir da Guia: \"Prazer em te conhecer, ídolo\"",
     "Guanaes se reúne com Cícero Souza pela primeira vez no CT do São Paulo",
     "Santos anuncia a renovação de Neymar: \"A história continua\"",
     "Botafogo encaminha contratação de Paulo Pezzolano para a temporada 2027",
@@ -227,6 +235,11 @@
       "type": "noticia",
       "id": "6b2aa0a269aa9ffa36afca49",
       "scheduledFor": "2026-12-22T18:00:00.000Z"
+    },
+    "2026-12-22 18h": {
+      "type": "noticia",
+      "id": "6b2ab616fa9d6c9e04967e8c",
+      "scheduledFor": "2026-12-22T21:00:00.000Z"
     }
   }
 }
