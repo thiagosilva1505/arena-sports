@@ -254,7 +254,7 @@ const ALLOWED_HIGHLIGHTLY_COMPETITIONS = [
   { countries: ["france"], names: ["ligue 1", "coupe de france"] },
   { countries: ["portugal"], names: ["primeira liga", "taca de portugal"] },
   { countries: ["turkey", "turkiye"], names: ["super lig", "turkish cup", "turkiye kupasi"] },
-  { countries: ["saudi arabia"], names: ["pro league", "king's cup", "kings cup"] },
+  { countries: ["saudi arabia"], names: ["pro league", "king's cup", "kings cup", "super cup"] },
   { countries: ["united states", "usa", "united states of america"], names: ["major league soccer"] },
   { countries: ["mexico"], names: ["liga mx"] },
   { countries: ["world", "europe", "south america", "africa", "asia", "north america", "oceania"], names: [
