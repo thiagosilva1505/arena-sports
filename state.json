@@ -35,6 +35,11 @@
   "lastPosts": [
     {
       "at": "2026-12-22T02:00:00.000Z",
+      "type": "classificacao-championsleague",
+      "id": "6b29d2edb3fbd43a63a438c3"
+    },
+    {
+      "at": "2026-12-22T02:00:00.000Z",
       "type": "classificacao-premierleague",
       "id": "6b29ce21b3b57be55d0aa22e"
     },
@@ -134,7 +139,7 @@
       "permalink": "6b26d1928853afb10bdde216"
     }
   ],
-  "standingsIndex": 2,
+  "standingsIndex": 5,
   "postedTitles": [
     "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão",
     "Ex-Corinthians é anunciado como novo técnico do Tigres, do México",
@@ -168,8 +173,8 @@
       "scheduledFor": "2026-12-22T00:00:00.000Z"
     },
     "2026-12-21 23h": {
-      "type": "classificacao-premierleague",
-      "id": "6b29ce21b3b57be55d0aa22e",
+      "type": "classificacao-championsleague",
+      "id": "6b29d2edb3fbd43a63a438c3",
       "scheduledFor": "2026-12-22T02:00:00.000Z"
     }
   }
