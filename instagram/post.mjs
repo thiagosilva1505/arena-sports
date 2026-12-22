@@ -50,8 +50,24 @@ const LEAGUES = [
   { id: 33973, name: "Premier League", tag: "PremierLeague", europe: true, table: true },
   { id: 119924, name: "La Liga", tag: "LaLiga", europe: true, table: true },
   { id: 67162, name: "Bundesliga", tag: "Bundesliga", europe: true, table: true },
-  { id: 115669, name: "Serie A Itália", tag: "SerieA", europe: true, table: true }
+  { id: 115669, name: "Serie A Itália", tag: "SerieA", europe: true, table: true },
+  // Só para o calendário de classificações (fora da agenda e do rodízio normal).
+  { id: 722432, name: "Conference League", tag: "ConferenceLeague", europe: true, table: true, extra: true },
+  { id: 52695, name: "Ligue 1", tag: "Ligue1", europe: true, table: true, extra: true },
+  { id: 80778, name: "Liga Portugal", tag: "LigaPortugal", europe: true, table: true, extra: true },
+  { id: 262041, name: "Saudi Pro League", tag: "SaudiProLeague", table: true, extra: true }
 ];
+
+// Calendário de classificações das 23h definido pelo Thiago (null = sem post nesse dia).
+// Fora dessas datas vale o rodízio normal (sem os campeonatos "extra").
+const STANDINGS_CALENDAR = {
+  "2026-12-21": "ChampionsLeague", "2026-12-22": "EuropaLeague", "2026-12-23": "ConferenceLeague",
+  "2026-12-24": null, "2026-12-25": null,
+  "2026-12-26": "PremierLeague", "2026-12-27": "LaLiga", "2026-12-28": "SerieA", "2026-12-29": "Bundesliga", "2026-12-30": "Ligue1",
+  "2026-12-31": null, "2027-01-01": null,
+  "2027-01-02": "PremierLeague", "2027-01-03": "LaLiga", "2027-01-04": "SerieA", "2027-01-05": "Bundesliga", "2027-01-06": "Ligue1",
+  "2027-01-07": "LigaPortugal", "2027-01-08": "SaudiProLeague", "2027-01-09": "PremierLeague", "2027-01-10": "LaLiga"
+};
 // Reserva pelo nome, caso o id da partida venha diferente do id da tabela.
 const LEAGUE_NAMES = [
   [61205, "brazil", ["serie a"]], [62907, "brazil", ["copa do brasil"]],
@@ -75,12 +91,12 @@ const log = (...m) => { LOG.push(m.join(" ")); console.log(`[instagram]`, ...m);
 
 function leagueOf(fixture) {
   const id = Number(fixture.league?.id);
-  const byId = LEAGUES.find((l) => l.id === id);
+  const byId = LEAGUES.find((l) => l.id === id && !l.extra);
   if (byId) return byId;
   const name = normalize(fixture.league?.name);
   const country = normalize(fixture.league?.country);
   const found = LEAGUE_NAMES.find(([, c, names]) => names.includes(name) && (!c || c === country));
-  return found ? LEAGUES.find((l) => l.id === found[0]) : null;
+  return found ? LEAGUES.find((l) => l.id === found[0] && !l.extra) : null;
 }
 
 const dateParts = (date = new Date()) => Object.fromEntries(
@@ -249,8 +265,17 @@ function europeOnly() {
   return `${d.year}-${d.month}-${d.day}` <= EUROPE_ONLY_UNTIL;
 }
 
-async function buildStandings(state, forced = LEAGUE) {
-  const all = LEAGUES.filter((l) => l.table);
+async function buildStandings(state, forced = LEAGUE, day) {
+  if (!forced) {
+    const d = dateParts();
+    const date = day || `${d.year}-${d.month}-${d.day}`;
+    if (date in STANDINGS_CALENDAR) {
+      if (!STANDINGS_CALENDAR[date]) { log(`calendário: sem classificação em ${date}.`); return null; }
+      forced = STANDINGS_CALENDAR[date];
+      log(`calendário: classificação de ${date} = ${forced}`);
+    }
+  }
+  const all = LEAGUES.filter((l) => l.table && (!l.extra || forced));
   const want = normalize(forced).replace(/[^a-z0-9]/g, "");
   const tables = forced ? all.filter((l) => [l.tag, l.name].some((n) => normalize(n).replace(/[^a-z0-9]/g, "") === want)) : all;
   if (forced && !tables.length) throw new Error(`Campeonato "${forced}" não encontrado. Use: ${all.map((l) => l.tag).join(", ")}`);
@@ -433,7 +458,7 @@ async function buildPost(type, state, day) {
     post = await buildAgenda(day);
     if (!post) log("Nenhum jogo dos campeonatos principais hoje; uma notícia vai no lugar.");
   }
-  if (type === "standings") post = await buildStandings(state);
+  if (type === "standings") post = await buildStandings(state, LEAGUE, day);
   if (!post && type !== "standings") post = await buildNews(state);
   return post;
 }
@@ -495,7 +520,7 @@ async function plan() {
     log(`horário ${slot.key} (${slot.type})${late ? " — passou sem post; publicando agora" : ""}`);
     let post;
     try {
-      post = slot.type === "agenda" ? await buildAgenda(slot.day) : await buildPost(slot.type, state);
+      post = slot.type === "agenda" ? await buildAgenda(slot.day) : await buildPost(slot.type, state, slot.day);
     } catch (error) {
       if (slot.type === "agenda") { agendaFailed.add(slot.day); log(`agenda de ${slot.day} falhou: ${error.message}`); continue; }
       throw error;
