@@ -55,7 +55,7 @@ A pasta `instagram/` tem o robô que gera e publica os posts diários pelo workf
 | --- | --- |
 | 07h | Agenda de jogos do dia (carrossel se houver muitos jogos; sem jogos, publica uma notícia) |
 | 09h, 12h, 15h, 18h, 21h | Uma notícia de futebol masculino por horário (feeds de ge, UOL Esporte, Folha e Terra; linha fina da matéria na legenda; nunca repete a mesma) |
-| 23h | Classificação de um campeonato, em rodízio |
+| 23h | Classificação de um campeonato, em rodízio (até 10/01/2027, só competições europeias: Champions, Europa League, Premier League, La Liga, Bundesliga e Serie A) |
 
 Campeonatos: Brasileirão Série A, Copa do Brasil, Libertadores, Sul-Americana, Champions League, Europa League, Premier League, La Liga, Bundesliga e Serie A (Itália). A Copa do Brasil entra só na agenda, por não ter tabela de pontos.
 

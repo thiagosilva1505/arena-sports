@@ -45,12 +45,12 @@ const LEAGUES = [
   { id: 62907, name: "Copa do Brasil", tag: "CopaDoBrasil", calendarYear: true, table: false },
   { id: 11847, name: "Libertadores", tag: "Libertadores", calendarYear: true, table: true },
   { id: 10145, name: "Sul-Americana", tag: "SulAmericana", calendarYear: true, table: true },
-  { id: 2486, name: "Champions League", tag: "ChampionsLeague", table: true },
-  { id: 3337, name: "Europa League", tag: "EuropaLeague", table: true },
-  { id: 33973, name: "Premier League", tag: "PremierLeague", table: true },
-  { id: 119924, name: "La Liga", tag: "LaLiga", table: true },
-  { id: 67162, name: "Bundesliga", tag: "Bundesliga", table: true },
-  { id: 115669, name: "Serie A Itália", tag: "SerieA", table: true }
+  { id: 2486, name: "Champions League", tag: "ChampionsLeague", europe: true, table: true },
+  { id: 3337, name: "Europa League", tag: "EuropaLeague", europe: true, table: true },
+  { id: 33973, name: "Premier League", tag: "PremierLeague", europe: true, table: true },
+  { id: 119924, name: "La Liga", tag: "LaLiga", europe: true, table: true },
+  { id: 67162, name: "Bundesliga", tag: "Bundesliga", europe: true, table: true },
+  { id: 115669, name: "Serie A Itália", tag: "SerieA", europe: true, table: true }
 ];
 // Reserva pelo nome, caso o id da partida venha diferente do id da tabela.
 const LEAGUE_NAMES = [
@@ -243,6 +243,12 @@ async function buildNews(state) {
   return { images: [image], caption, label: "noticia", newsKey: [item.link, normalize(item.title)], newsTitle: item.title, debug };
 }
 
+const EUROPE_ONLY_UNTIL = "2027-01-10";
+function europeOnly() {
+  const d = dateParts();
+  return `${d.year}-${d.month}-${d.day}` <= EUROPE_ONLY_UNTIL;
+}
+
 async function buildStandings(state, forced = LEAGUE) {
   const all = LEAGUES.filter((l) => l.table);
   const want = normalize(forced).replace(/[^a-z0-9]/g, "");
@@ -253,6 +259,8 @@ async function buildStandings(state, forced = LEAGUE) {
   for (let step = 0; step < tables.length; step++) {
     const index = (start + step) % tables.length;
     const league = tables[index];
+    // Regra temporária: até 10/01/2027 (inclusive), a classificação das 23h é só de competições europeias.
+    if (!forced && europeOnly() && !league.europe) continue;
     let data;
     try { data = await api(`/api/highlightly/standings?leagueId=${league.id}&season=${year}`); }
     catch (error) { log(`${league.name}: ${error.message}; pulando para o próximo.`); continue; }
