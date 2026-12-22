@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/botafogo/botafogo-encaminha-contratacao-de-paulo-pezzolano-para-a-temporada-2027,f3ca18fa6e0fc0b840b6d3c1692c04f6jhp7r4mu.html",
+    "botafogo encaminha contratacao de paulo pezzolano para a temporada 2027",
     "https://www.terra.com.br/esportes/internacional/internacional-tem-mais-nove-saidas-do-elenco-em-meio-a-reformulacao-saiba-quais,6c339126951caedee6210710244fd05fl8mom4tx.html",
     "internacional tem mais nove saidas do elenco em meio a reformulacao; saiba quais",
     "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/21/presidente-eleito-do-corinthians-quer-venda-de-naming-rights-da-arena-por-mais-de-r-1-bilhao.ghtml",
@@ -35,6 +37,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-22T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2a791c769921a26d044fd2"
+    },
     {
       "at": "2026-12-22T13:20:25.271Z",
       "type": "noticia",
@@ -148,6 +155,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Botafogo encaminha contratação de Paulo Pezzolano para a temporada 2027",
     "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais",
     "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão",
     "Ex-Corinthians é anunciado como novo técnico do Tigres, do México",
@@ -193,6 +201,11 @@
       "type": "noticia",
       "id": "6b2a790f768d8441bcb1d04b",
       "scheduledFor": "2026-12-22T12:00:00.000Z"
+    },
+    "2026-12-22 12h": {
+      "type": "noticia",
+      "id": "6b2a791c769921a26d044fd2",
+      "scheduledFor": "2026-12-22T15:00:00.000Z"
     }
   }
 }
