@@ -191,6 +191,8 @@ function translateCompetitionName(league = {}) {
     "argentina|liga profesional argentina": "Liga Profissional Argentina",
     "turkey|super lig": "Campeonato Turco - Süper Lig",
     "saudi-arabia|pro league": "Liga Saudita",
+    "saudi arabia|super cup": "Supercopa Saudita",
+    "saudi-arabia|super cup": "Supercopa Saudita",
     "usa|major league soccer": "MLS"
   };
   const competitionSpecific = {
