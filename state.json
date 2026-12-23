@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/23/morre-luis-paulo-rosenberg-ex-vice-presidente-do-corinthians.ghtml",
+    "morre luis paulo rosenberg, ex-vice-presidente do corinthians",
     "https://www.terra.com.br/esportes/vasco/vasco-pretende-vender-brenner-saiba-o-preco,b8eeb06577e54b9ded630ca22016df241s2m79hg.html",
     "vasco pretende vender brenner. saiba o preco!",
     "https://ge.globo.com/sc/futebol/times/brusque/noticia/2026/12/23/brusque-anuncia-a-contratacao-do-zagueiro-leo-gobo-ex-ypiranga.ghtml",
@@ -55,6 +57,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-24T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2c3e653503cc1080cbd053"
+    },
     {
       "at": "2026-12-23T21:00:00.000Z",
       "type": "noticia",
@@ -223,6 +230,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Morre Luis Paulo Rosenberg, ex-vice-presidente do Corinthians",
     "Vasco pretende vender Brenner. Saiba o preço!",
     "Brusque anuncia a contratação do zagueiro Léo Gobo, ex-Ypiranga",
     "Botafogo anuncia Paulo Pezzolano como técnico para 2027",
@@ -327,6 +335,11 @@
       "type": "noticia",
       "id": "6b2c06419bb41d32ab478545",
       "scheduledFor": "2026-12-23T21:00:00.000Z"
+    },
+    "2026-12-23 21h": {
+      "type": "noticia",
+      "id": "6b2c3e653503cc1080cbd053",
+      "scheduledFor": "2026-12-24T00:00:00.000Z"
     }
   }
 }
