@@ -58,6 +58,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-24T02:00:00.000Z",
+      "type": "classificacao-conferenceleague",
+      "id": "6b2c5e7419ced2050a7d0744"
+    },
+    {
       "at": "2026-12-24T00:00:00.000Z",
       "type": "noticia",
       "id": "6b2c3e653503cc1080cbd053"
@@ -340,6 +345,11 @@
       "type": "noticia",
       "id": "6b2c3e653503cc1080cbd053",
       "scheduledFor": "2026-12-24T00:00:00.000Z"
+    },
+    "2026-12-23 23h": {
+      "type": "classificacao-conferenceleague",
+      "id": "6b2c5e7419ced2050a7d0744",
+      "scheduledFor": "2026-12-24T02:00:00.000Z"
     }
   }
 }
