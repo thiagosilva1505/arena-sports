@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/cruzeiro/noticia/2026/12/24/vale-tudo-lei-de-gil-completa-duas-decadas-e-reporter-revela-o-que-gerou-revolta-em-entrevista.ghtml",
+    "vale tudo? \"lei de gil\" completa duas decadas, e reporter revela o que gerou revolta em entrevista",
     "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/23/morre-luis-paulo-rosenberg-ex-vice-presidente-do-corinthians.ghtml",
     "morre luis paulo rosenberg, ex-vice-presidente do corinthians",
     "https://www.terra.com.br/esportes/vasco/vasco-pretende-vender-brenner-saiba-o-preco,b8eeb06577e54b9ded630ca22016df241s2m79hg.html",
@@ -57,6 +59,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-24T12:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2cdab5f3f624c49fcc45fc"
+    },
     {
       "at": "2026-12-24T02:00:00.000Z",
       "type": "classificacao-conferenceleague",
@@ -235,6 +242,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Vale tudo? \"Lei de Gil\" completa duas décadas, e repórter revela o que gerou revolta em entrevista",
     "Morre Luis Paulo Rosenberg, ex-vice-presidente do Corinthians",
     "Vasco pretende vender Brenner. Saiba o preço!",
     "Brusque anuncia a contratação do zagueiro Léo Gobo, ex-Ypiranga",
@@ -354,6 +362,11 @@
     "2026-12-24 07h": {
       "skipped": true,
       "scheduledFor": "2026-12-24T10:00:00.000Z"
+    },
+    "2026-12-24 09h": {
+      "type": "noticia",
+      "id": "6b2cdab5f3f624c49fcc45fc",
+      "scheduledFor": "2026-12-24T12:00:00.000Z"
     }
   }
 }
