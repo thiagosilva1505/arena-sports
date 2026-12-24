@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/futebol-internacional/noticia/2026/12/24/alvo-do-vasco-richarlison-acerta-com-o-trabzonspor-da-turquia.ghtml",
+    "alvo do vasco, richarlison acerta com o trabzonspor, da turquia",
     "https://ge.globo.com/futebol/times/cruzeiro/noticia/2026/12/24/vale-tudo-lei-de-gil-completa-duas-decadas-e-reporter-revela-o-que-gerou-revolta-em-entrevista.ghtml",
     "vale tudo? \"lei de gil\" completa duas decadas, e reporter revela o que gerou revolta em entrevista",
     "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/23/morre-luis-paulo-rosenberg-ex-vice-presidente-do-corinthians.ghtml",
@@ -59,6 +61,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-24T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2d20ff19ced2050aba6d17"
+    },
     {
       "at": "2026-12-24T12:00:00.000Z",
       "type": "noticia",
@@ -242,6 +249,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Alvo do Vasco, Richarlison acerta com o Trabzonspor, da Turquia",
     "Vale tudo? \"Lei de Gil\" completa duas décadas, e repórter revela o que gerou revolta em entrevista",
     "Morre Luis Paulo Rosenberg, ex-vice-presidente do Corinthians",
     "Vasco pretende vender Brenner. Saiba o preço!",
@@ -367,6 +375,11 @@
       "type": "noticia",
       "id": "6b2cdab5f3f624c49fcc45fc",
       "scheduledFor": "2026-12-24T12:00:00.000Z"
+    },
+    "2026-12-24 12h": {
+      "type": "noticia",
+      "id": "6b2d20ff19ced2050aba6d17",
+      "scheduledFor": "2026-12-24T15:00:00.000Z"
     }
   }
 }
