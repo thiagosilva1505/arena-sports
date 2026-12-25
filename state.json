@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/botafogo/noticia/2026/12/25/gatito-abre-as-portas-para-volta-ao-botafogo-na-serie-b-e-abencoa-gabriel-no-gol-salvou-o-time.ghtml",
+    "gatito abre as portas para volta ao botafogo na serie b e \"abencoa\" gabriel no gol: \"salvou o time\"",
     "https://www.terra.com.br/esportes/italia/como-espera-por-reforco-no-ataque-para-fevereiro,dc08c19175a18f6b35452a4f842d63a6rsxda9mt.html",
     "como espera por reforco no ataque para fevereiro",
     "https://www.terra.com.br/esportes/flamengo/landim-elogia-filipe-luis-e-revela-caso-que-irritou-sampaoli-no-flamengo,acf929baecbae9eab7acd91e238c4879fc8ankm3.html",
@@ -67,6 +69,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-25T12:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2e2c329150bd720a2b7cef"
+    },
     {
       "at": "2026-12-25T00:00:00.000Z",
       "type": "noticia",
@@ -270,6 +277,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Gatito abre as portas para volta ao Botafogo na Série B e \"abençoa\" Gabriel no gol: \"Salvou o time\"",
     "Como espera por reforço no ataque para fevereiro",
     "Landim elogia Filipe Luís e revela caso que irritou Sampaoli no Flamengo",
     "Richarlison deixa Tottenham e é anunciado pelo Trabzonspor, da Turquia",
@@ -427,6 +435,11 @@
     "2026-12-25 07h": {
       "skipped": true,
       "scheduledFor": "2026-12-25T10:00:00.000Z"
+    },
+    "2026-12-25 09h": {
+      "type": "noticia",
+      "id": "6b2e2c329150bd720a2b7cef",
+      "scheduledFor": "2026-12-25T12:00:00.000Z"
     }
   }
 }
