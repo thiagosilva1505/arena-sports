@@ -74,6 +74,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-26T10:00:00.000Z",
+      "type": "agenda",
+      "id": "6b2e928e6a8dfd2bf7d5252f"
+    },
+    {
       "at": "2026-12-25T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2e927e73b72b98a4bb245f"
@@ -461,6 +466,11 @@
       "type": "noticia",
       "id": "6b2e927e73b72b98a4bb245f",
       "scheduledFor": "2026-12-25T18:00:00.000Z"
+    },
+    "2026-12-26 07h": {
+      "type": "agenda",
+      "id": "6b2e928e6a8dfd2bf7d5252f",
+      "scheduledFor": "2026-12-26T10:00:00.000Z"
     }
   }
 }
