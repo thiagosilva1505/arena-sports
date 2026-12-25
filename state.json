@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/futebol-internacional/futebol-espanhol/noticia/2026/12/25/raphinha-nao-descarta-igualar-recorde-de-50-gols-de-messi-se-sigo-assim-nao-e-uma-loucura.ghtml",
+    "raphinha nao descarta igualar recorde de 50 gols de messi: \"se sigo assim, nao e uma loucura\"",
     "https://ge.globo.com/futebol/times/botafogo/noticia/2026/12/25/gatito-abre-as-portas-para-volta-ao-botafogo-na-serie-b-e-abencoa-gabriel-no-gol-salvou-o-time.ghtml",
     "gatito abre as portas para volta ao botafogo na serie b e \"abencoa\" gabriel no gol: \"salvou o time\"",
     "https://www.terra.com.br/esportes/italia/como-espera-por-reforco-no-ataque-para-fevereiro,dc08c19175a18f6b35452a4f842d63a6rsxda9mt.html",
@@ -69,6 +71,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-25T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2e72852b0a871074d3e1c3"
+    },
     {
       "at": "2026-12-25T12:00:00.000Z",
       "type": "noticia",
@@ -277,6 +284,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Raphinha não descarta igualar recorde de 50 gols de Messi: \"Se sigo assim, não é uma loucura\"",
     "Gatito abre as portas para volta ao Botafogo na Série B e \"abençoa\" Gabriel no gol: \"Salvou o time\"",
     "Como espera por reforço no ataque para fevereiro",
     "Landim elogia Filipe Luís e revela caso que irritou Sampaoli no Flamengo",
@@ -440,6 +448,11 @@
       "type": "noticia",
       "id": "6b2e2c329150bd720a2b7cef",
       "scheduledFor": "2026-12-25T12:00:00.000Z"
+    },
+    "2026-12-25 12h": {
+      "type": "noticia",
+      "id": "6b2e72852b0a871074d3e1c3",
+      "scheduledFor": "2026-12-25T15:00:00.000Z"
     }
   }
 }
