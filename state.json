@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/fortaleza/vojvoda-acerta-renovacao-com-o-fortaleza-apos-acesso-a-serie-a,84a8a0683e64abf6cec0956cfd7f6a59hs5tk0w6.html",
+    "vojvoda acerta renovacao com o fortaleza apos acesso a serie a",
     "https://ge.globo.com/futebol/times/cruzeiro/noticia/2026/12/25/mais-de-1-milhao-de-torcedores-veja-raio-x-do-publico-do-cruzeiro-no-mineirao-em-2026.ghtml",
     "mais de 1 milhao de torcedores: veja raio-x do publico do cruzeiro no mineirao em 2026",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-espanhol/noticia/2026/12/25/raphinha-nao-descarta-igualar-recorde-de-50-gols-de-messi-se-sigo-assim-nao-e-uma-loucura.ghtml",
@@ -73,6 +75,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-25T21:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2ea6b91190b2fe84ac7d9a"
+    },
     {
       "at": "2026-12-26T10:00:00.000Z",
       "type": "agenda",
@@ -296,6 +303,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Vojvoda acerta renovação com o Fortaleza após acesso à Série A",
     "Mais de 1 milhão de torcedores: veja raio-x do público do Cruzeiro no Mineirão em 2026",
     "Raphinha não descarta igualar recorde de 50 gols de Messi: \"Se sigo assim, não é uma loucura\"",
     "Gatito abre as portas para volta ao Botafogo na Série B e \"abençoa\" Gabriel no gol: \"Salvou o time\"",
@@ -466,6 +474,11 @@
       "type": "agenda",
       "id": "6b2e928e6a8dfd2bf7d5252f",
       "scheduledFor": "2026-12-26T10:00:00.000Z"
+    },
+    "2026-12-25 18h": {
+      "type": "noticia",
+      "id": "6b2ea6b91190b2fe84ac7d9a",
+      "scheduledFor": "2026-12-25T21:00:00.000Z"
     }
   }
 }
