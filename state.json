@@ -84,6 +84,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-27T10:00:00.000Z",
+      "type": "agenda",
+      "id": "6b2fda14b240e18b87fdbf3a"
+    },
+    {
       "at": "2026-12-26T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2fda0320526577bbd64479"
@@ -506,6 +511,11 @@
       "type": "noticia",
       "id": "6b2fda0320526577bbd64479",
       "scheduledFor": "2026-12-26T18:00:00.000Z"
+    },
+    "2026-12-27 07h": {
+      "type": "agenda",
+      "id": "6b2fda14b240e18b87fdbf3a",
+      "scheduledFor": "2026-12-27T10:00:00.000Z"
     }
   }
 }
