@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/futebol/internacional/equipes/liverpool/liverpool-tropeca-no-hull-city-e-perde-chance-de-subir-na-tabela-da-premier-league,279f97aa15c47f41d3b3e81bc6935c84l4bo54o3.html",
+    "liverpool tropeca no hull city e perde chance de subir na tabela da premier league",
     "https://www.terra.com.br/esportes/cruzeiro/arroyo-quebra-o-silencio-sobre-futuro-no-cruzeiro-esta-sendo-tratado,d1f17395042ffa129efc309589fa74458w74uz02.html",
     "arroyo quebra o silencio sobre futuro no cruzeiro: 'esta sendo tratado'",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/noticia/2026/12/26/inglaterra-proibe-patrocinio-de-casas-de-apostas-sem-licenca-a-clubes-a-partir-de-2027.ghtml",
@@ -85,6 +87,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-27T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b3023033b7750b7ea25ce04"
+    },
     {
       "at": "2026-12-26T21:00:00.000Z",
       "type": "noticia",
@@ -329,15 +336,11 @@
       "at": "2026-12-19T23:48:06.057Z",
       "type": "noticia",
       "permalink": "6b2717abba690c34a108d4aa"
-    },
-    {
-      "at": "2026-12-19T21:03:56.377Z",
-      "type": "noticia",
-      "permalink": "6b26f131544619e160bfdacb"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Liverpool tropeça no Hull City e perde chance de subir na tabela da Premier League",
     "Arroyo quebra o silêncio sobre futuro no Cruzeiro: 'Está sendo tratado'",
     "Inglaterra proíbe patrocínio de casas de apostas sem licença a clubes a partir de 2027",
     "Calleri, do São Paulo, entra na mira do Boca Juniors para 2027",
@@ -514,6 +517,11 @@
       "type": "noticia",
       "id": "6b3005dc08ffecf39e9391d6",
       "scheduledFor": "2026-12-26T21:00:00.000Z"
+    },
+    "2026-12-26 21h": {
+      "type": "noticia",
+      "id": "6b3023033b7750b7ea25ce04",
+      "scheduledFor": "2026-12-27T00:00:00.000Z"
     }
   }
 }
