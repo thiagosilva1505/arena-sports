@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/brasil/estrela-de-carnaval-fracasso-na-copa-e-esnobada-em-finais-o-resumo-do-1-ano-completo-de-ancelotti-na-selecao,98dc5ec580ee015808ec76c023072986bj3nvnu5.html",
+    "estrela de carnaval, fracasso na copa e 'esnobada' em finais: o resumo do 1º ano completo de ancelotti na selecao",
     "https://www.terra.com.br/esportes/futebol/flamengo-e-o-clube-mais-valioso-do-brasil-e-tem-palmeiras-no-encalco-veja-ranking,7e3a060824a29ddb637d0411807bc657kge69q8l.html",
     "flamengo e o clube mais valioso do brasil e tem palmeiras no encalco; veja ranking",
     "https://www.terra.com.br/esportes/fortaleza/vojvoda-acerta-renovacao-com-o-fortaleza-apos-acesso-a-serie-a,84a8a0683e64abf6cec0956cfd7f6a59hs5tk0w6.html",
@@ -77,6 +79,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-26T12:00:00.000Z",
+      "type": "noticia",
+      "id": "6b2f7db46a8dfd2bf722e145"
+    },
     {
       "at": "2026-12-26T00:00:00.000Z",
       "type": "noticia",
@@ -310,6 +317,7 @@
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Estrela de carnaval, fracasso na Copa e 'esnobada' em finais: o resumo do 1º ano completo de Ancelotti na Seleção",
     "Flamengo é o clube mais valioso do Brasil e tem Palmeiras no encalço; veja ranking",
     "Vojvoda acerta renovação com o Fortaleza após acesso à Série A",
     "Mais de 1 milhão de torcedores: veja raio-x do público do Cruzeiro no Mineirão em 2026",
@@ -486,6 +494,11 @@
     "2026-12-25 23h": {
       "skipped": true,
       "scheduledFor": "2026-12-26T02:00:00.000Z"
+    },
+    "2026-12-26 09h": {
+      "type": "noticia",
+      "id": "6b2f7db46a8dfd2bf722e145",
+      "scheduledFor": "2026-12-26T12:00:00.000Z"
     }
   }
 }
