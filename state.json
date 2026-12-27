@@ -88,6 +88,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-27T02:00:00.000Z",
+      "type": "classificacao-premierleague",
+      "id": "6b305ebdeecc05c0d3be4a37"
+    },
+    {
       "at": "2026-12-27T00:00:00.000Z",
       "type": "noticia",
       "id": "6b3023033b7750b7ea25ce04"
@@ -331,11 +336,6 @@
       "at": "2026-12-20T04:45:40.793Z",
       "type": "noticia",
       "permalink": "6b275d6a8853afb10b097ca8"
-    },
-    {
-      "at": "2026-12-19T23:48:06.057Z",
-      "type": "noticia",
-      "permalink": "6b2717abba690c34a108d4aa"
     }
   ],
   "standingsIndex": 5,
@@ -522,6 +522,11 @@
       "type": "noticia",
       "id": "6b3023033b7750b7ea25ce04",
       "scheduledFor": "2026-12-27T00:00:00.000Z"
+    },
+    "2026-12-26 23h": {
+      "type": "classificacao-premierleague",
+      "id": "6b305ebdeecc05c0d3be4a37",
+      "scheduledFor": "2026-12-27T02:00:00.000Z"
     }
   }
 }
