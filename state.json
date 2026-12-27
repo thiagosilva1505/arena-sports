@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/jogo/27-12-2026/crystal-palace-Arsenal.ghtml",
+    "crystal palace x arsenal - campeonato ingles 2026/27 - globoesporte.com",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/noticia/2026/12/27/tecnico-do-city-cogita-barrar-donnarumma-nao-podemos-continuar-levando-gols-bobos.ghtml",
     "tecnico do city cogita barrar donnarumma: \"nao podemos continuar levando gols bobos\"",
     "https://www.terra.com.br/esportes/futebol/internacional/equipes/liverpool/liverpool-tropeca-no-hull-city-e-perde-chance-de-subir-na-tabela-da-premier-league,279f97aa15c47f41d3b3e81bc6935c84l4bo54o3.html",
@@ -89,6 +91,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-27T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b311585d03096894386bac5"
+    },
     {
       "at": "2026-12-27T12:00:00.000Z",
       "type": "noticia",
@@ -333,15 +340,11 @@
       "at": "2026-12-20T15:38:47.998Z",
       "type": "agenda",
       "permalink": "6b27f67d0a2e7b2b4279d5f7"
-    },
-    {
-      "at": "2026-12-20T07:52:59.813Z",
-      "type": "classificacao-brasileirao",
-      "permalink": "6b278952425e7504c48cd68d"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Crystal Palace x Arsenal - Campeonato Inglês 2026/27 - globoesporte.com",
     "Técnico do City cogita barrar Donnarumma: \"Não podemos continuar levando gols bobos\"",
     "Liverpool tropeça no Hull City e perde chance de subir na tabela da Premier League",
     "Arroyo quebra o silêncio sobre futuro no Cruzeiro: 'Está sendo tratado'",
@@ -520,6 +523,11 @@
       "type": "noticia",
       "id": "6b30cf317c55a0d3258a2160",
       "scheduledFor": "2026-12-27T12:00:00.000Z"
+    },
+    "2026-12-27 12h": {
+      "type": "noticia",
+      "id": "6b311585d03096894386bac5",
+      "scheduledFor": "2026-12-27T15:00:00.000Z"
     }
   }
 }
