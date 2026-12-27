@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/olimpiadas/noticia/2026/12/27/de-camisa-do-ouro-a-figurinha-sala-do-santuario-de-aparecida-vira-memorial-com-itens-da-rio-2016.ghtml",
+    "de camisa do ouro a figurinha: sala do santuario de aparecida vira memorial com itens da rio 2016",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/jogo/27-12-2026/crystal-palace-Arsenal.ghtml",
     "crystal palace x arsenal - campeonato ingles 2026/27 - globoesporte.com",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/noticia/2026/12/27/tecnico-do-city-cogita-barrar-donnarumma-nao-podemos-continuar-levando-gols-bobos.ghtml",
@@ -91,6 +93,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-27T18:00:00.000Z",
+      "type": "noticia",
+      "id": "6b3130e64276e63d6394601b"
+    },
     {
       "at": "2026-12-27T15:00:00.000Z",
       "type": "noticia",
@@ -335,15 +342,11 @@
       "at": "2026-12-20T16:57:26.617Z",
       "type": "noticia",
       "permalink": "6b2808eccdca2b4c2a9b2cb5"
-    },
-    {
-      "at": "2026-12-20T15:38:47.998Z",
-      "type": "agenda",
-      "permalink": "6b27f67d0a2e7b2b4279d5f7"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "De camisa do ouro a figurinha: sala do Santuário de Aparecida vira memorial com itens da Rio 2016",
     "Crystal Palace x Arsenal - Campeonato Inglês 2026/27 - globoesporte.com",
     "Técnico do City cogita barrar Donnarumma: \"Não podemos continuar levando gols bobos\"",
     "Liverpool tropeça no Hull City e perde chance de subir na tabela da Premier League",
@@ -519,6 +522,11 @@
       "type": "noticia",
       "id": "6b311585d03096894386bac5",
       "scheduledFor": "2026-12-27T15:00:00.000Z"
+    },
+    "2026-12-27 15h": {
+      "type": "noticia",
+      "id": "6b3130e64276e63d6394601b",
+      "scheduledFor": "2026-12-27T18:00:00.000Z"
     }
   }
 }
