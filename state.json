@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/vasco/noticia/2026/12/27/deyverson-reforca-torcida-pelo-vasco-e-revela-propostas-do-futebol-brasileiro.ghtml",
+    "deyverson reforca torcida pelo vasco e revela propostas do futebol brasileiro",
     "https://ge.globo.com/futebol/futebol-internacional/futebol-ingles/jogo/27-12-2026/coventry-city-Chelsea.ghtml",
     "joao pedro faz hat-trick no retorno a titularidade, e chelsea vence o coventry",
     "https://ge.globo.com/olimpiadas/noticia/2026/12/27/de-camisa-do-ouro-a-figurinha-sala-do-santuario-de-aparecida-vira-memorial-com-itens-da-rio-2016.ghtml",
@@ -95,6 +97,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-28T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b317c3ecd21efd262bc5be5"
+    },
     {
       "at": "2026-12-27T21:00:00.000Z",
       "type": "noticia",
@@ -339,15 +346,11 @@
       "at": "2026-12-20T21:20:50.734Z",
       "type": "noticia",
       "permalink": "6b2846a80a2e7b2b4299f8b7"
-    },
-    {
-      "at": "2026-12-20T19:15:38.932Z",
-      "type": "noticia",
-      "permalink": "6b282950c7a6e541bd5ae317"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Deyverson reforça torcida pelo Vasco e revela propostas do futebol brasileiro",
     "João Pedro faz hat-trick no retorno à titularidade, e Chelsea vence o Coventry",
     "De camisa do ouro a figurinha: sala do Santuário de Aparecida vira memorial com itens da Rio 2016",
     "Crystal Palace x Arsenal - Campeonato Inglês 2026/27 - globoesporte.com",
@@ -525,6 +528,11 @@
       "type": "noticia",
       "id": "6b31458fff2c8162da75f509",
       "scheduledFor": "2026-12-27T21:00:00.000Z"
+    },
+    "2026-12-27 21h": {
+      "type": "noticia",
+      "id": "6b317c3ecd21efd262bc5be5",
+      "scheduledFor": "2026-12-28T00:00:00.000Z"
     }
   }
 }
