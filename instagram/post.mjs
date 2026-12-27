@@ -63,7 +63,7 @@ const LEAGUES = [
 const STANDINGS_CALENDAR = {
   "2026-12-21": "ChampionsLeague", "2026-12-22": "EuropaLeague", "2026-12-23": "ConferenceLeague",
   "2026-12-24": null, "2026-12-25": null,
-  "2026-12-26": "PremierLeague", "2026-12-27": "PremierLeague", "2026-12-28": null, "2026-12-29": null, "2026-12-30": "Ligue1",
+  "2026-12-26": "PremierLeague", "2026-12-27": "PremierLeague", "2026-12-28": null, "2026-12-29": null, "2026-12-30": "PremierLeague",
   "2026-12-31": null, "2027-01-01": null,
   "2027-01-02": "PremierLeague", "2027-01-03": "LaLiga", "2027-01-04": "SerieA", "2027-01-05": "Bundesliga", "2027-01-06": "Ligue1",
   "2027-01-07": "LigaPortugal", "2027-01-08": "SaudiProLeague", "2027-01-09": "PremierLeague", "2027-01-10": "LaLiga"
