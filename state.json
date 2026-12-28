@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/futebol/internacional/diretor-do-palmeiras-pede-calma-a-endrick-sobre-futuro-no-real-madrid,ef8318e4ef4b84565bad71f228559568zcxoplde.html",
+    "diretor do palmeiras pede calma a endrick sobre futuro no real madrid",
     "https://ge.globo.com/futebol/times/vasco/noticia/2026/12/28/vasco-promove-reforma-interna-no-ct-moacyr-barbosa-e-faz-corredor-de-idolos-e-conquistas.ghtml",
     "vasco promove reforma interna no ct moacyr barbosa e faz corredor de idolos e conquistas",
     "https://www.terra.com.br/esportes/palmeiras/palmeiras-determina-valor-milionario-para-negociar-flaco-lopez,91fd5c7898b521e900cea07615023adef3n13z3o.html",
@@ -105,6 +107,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-29T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b32d00826472f34b88543ee"
+    },
     {
       "at": "2026-12-28T21:00:00.000Z",
       "type": "noticia",
@@ -349,15 +356,11 @@
       "at": "2026-12-21T18:44:06.286Z",
       "type": "personalizado",
       "id": "6b29736b98a1fe2d5a7087d7"
-    },
-    {
-      "at": "2026-12-21T21:00:00.000Z",
-      "type": "noticia",
-      "id": "6b296e26bed1ad5fc9fac0ab"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Diretor do Palmeiras pede calma a Endrick sobre futuro no Real Madrid",
     "Vasco promove reforma interna no CT Moacyr Barbosa e faz corredor de ídolos e conquistas",
     "Palmeiras determina valor milionário para negociar Flaco López",
     "Fora dos planos do Atlético-MG, Dudu e Scarpa não se apresentam para pré-temporada",
@@ -545,6 +548,11 @@
       "type": "noticia",
       "id": "6b32b7acfc98c371424a649c",
       "scheduledFor": "2026-12-28T21:00:00.000Z"
+    },
+    "2026-12-28 21h": {
+      "type": "noticia",
+      "id": "6b32d00826472f34b88543ee",
+      "scheduledFor": "2026-12-29T00:00:00.000Z"
     }
   }
 }
