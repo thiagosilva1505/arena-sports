@@ -397,11 +397,6 @@
     "Prefeito revela possível final da Libertadores no Maracanã"
   ],
   "slots": {
-    "2026-12-24 12h": {
-      "type": "noticia",
-      "id": "6b2d20ff19ced2050aba6d17",
-      "scheduledFor": "2026-12-24T15:00:00.000Z"
-    },
     "2026-12-24 15h": {
       "type": "noticia",
       "id": "6b2d404d61e424a9f8a089dc",
