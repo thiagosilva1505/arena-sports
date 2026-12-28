@@ -104,6 +104,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2026-12-29T10:00:00.000Z",
+      "type": "agenda",
+      "id": "6b32914626472f34b8690cee"
+    },
+    {
       "at": "2026-12-28T18:00:00.000Z",
       "type": "noticia",
       "id": "6b32913426472f34b868fce6"
@@ -347,11 +352,6 @@
       "at": "2026-12-21T18:00:00.000Z",
       "type": "noticia",
       "id": "6b294bc0bf68bf060f6171e5"
-    },
-    {
-      "at": "2026-12-21T15:25:47.984Z",
-      "type": "noticia",
-      "permalink": "6b2944f2e417e4e05b084fb2"
     }
   ],
   "standingsIndex": 5,
@@ -542,6 +542,11 @@
       "type": "noticia",
       "id": "6b32913426472f34b868fce6",
       "scheduledFor": "2026-12-28T18:00:00.000Z"
+    },
+    "2026-12-29 07h": {
+      "type": "agenda",
+      "id": "6b32914626472f34b8690cee",
+      "scheduledFor": "2026-12-29T10:00:00.000Z"
     }
   }
 }
