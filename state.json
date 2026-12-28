@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/atletico-mg/noticia/2026/12/28/fora-dos-planos-do-atletico-mg-dudu-e-scarpa-nao-se-apresentam-para-pre-temporada.ghtml",
+    "fora dos planos do atletico-mg, dudu e scarpa nao se apresentam para pre-temporada",
     "https://ge.globo.com/futebol/futebol-internacional/noticia/2026/12/28/ex-arsenal-diz-que-vini-jr-usou-clube-para-melhorar-contrato-com-o-real-madrid.ghtml",
     "ex-arsenal diz que vini jr. usou clube para melhorar contrato com o real madrid",
     "https://ge.globo.com/futebol/times/vasco/noticia/2026/12/27/deyverson-reforca-torcida-pelo-vasco-e-revela-propostas-do-futebol-brasileiro.ghtml",
@@ -99,6 +101,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-28T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b326707686bac97309e43e5"
+    },
     {
       "at": "2026-12-28T12:00:00.000Z",
       "type": "noticia",
@@ -343,15 +350,11 @@
       "at": "2026-12-21T08:43:32.426Z",
       "type": "classificacao-libertadores",
       "permalink": "6b28e6aa30e66d73ec7f4916"
-    },
-    {
-      "at": "2026-12-21T05:18:29.895Z",
-      "type": "noticia",
-      "permalink": "6b28b69c1ade8fa540e8d89a"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Fora dos planos do Atlético-MG, Dudu e Scarpa não se apresentam para pré-temporada",
     "Ex-Arsenal diz que Vini Jr. usou clube para melhorar contrato com o Real Madrid",
     "Deyverson reforça torcida pelo Vasco e revela propostas do futebol brasileiro",
     "João Pedro faz hat-trick no retorno à titularidade, e Chelsea vence o Coventry",
@@ -535,6 +538,11 @@
       "type": "noticia",
       "id": "6b3220bdc62895d0de5aa75e",
       "scheduledFor": "2026-12-28T12:00:00.000Z"
+    },
+    "2026-12-28 12h": {
+      "type": "noticia",
+      "id": "6b326707686bac97309e43e5",
+      "scheduledFor": "2026-12-28T15:00:00.000Z"
     }
   }
 }
