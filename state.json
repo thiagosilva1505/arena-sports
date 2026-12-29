@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/internacional/internacional-pune-quatro-jogadores-que-faltaram-reapresentacao-e-discute-futuro,b7c0caa152b2c71fc6fc497dc41e1b10hb2o5zku.html",
+    "internacional pune quatro jogadores que faltaram reapresentacao e discute futuro",
     "https://www.terra.com.br/esportes/craques/neymar/neymar-e-bruna-biancardi-celebram-nascimento-da-terceira-filha-mariah,7e3aad3f713172a781e1dcacecd46786nvt7qy0o.html",
     "neymar e bruna biancardi celebram nascimento da terceira filha, mariah",
     "https://ge.globo.com/ap/noticia/2026/12/29/ec-macapa-divulga-lista-de-20-convocados-para-a-copinha-2027.ghtml",
@@ -115,6 +117,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-30T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b341ecc816c717eb74e0f2a"
+    },
     {
       "at": "2026-12-29T21:00:00.000Z",
       "type": "noticia",
@@ -359,15 +366,11 @@
       "at": "2026-12-22T13:20:25.271Z",
       "type": "noticia",
       "id": "6b2a790f768d8441bcb1d04b"
-    },
-    {
-      "at": "2026-12-22T02:00:00.000Z",
-      "type": "classificacao-championsleague",
-      "id": "6b29d2edb3fbd43a63a438c3"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Internacional pune quatro jogadores que faltaram reapresentação e discute futuro",
     "Neymar e Bruna Biancardi celebram nascimento da terceira filha, Mariah",
     "EC Macapá divulga lista de 20 convocados para a Copinha 2027",
     "Pogba, ex-Juventus, diz que é difícil ser negro e jogar na Itália",
@@ -561,6 +564,11 @@
       "type": "noticia",
       "id": "6b33f951ee76f8b08e13e60f",
       "scheduledFor": "2026-12-29T21:00:00.000Z"
+    },
+    "2026-12-29 21h": {
+      "type": "noticia",
+      "id": "6b341ecc816c717eb74e0f2a",
+      "scheduledFor": "2026-12-30T00:00:00.000Z"
     }
   }
 }
