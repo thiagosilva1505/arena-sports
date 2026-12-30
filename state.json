@@ -426,10 +426,6 @@
       "id": "6b2e928e6a8dfd2bf7d5252f",
       "scheduledFor": "2026-12-26T10:00:00.000Z"
     },
-    "2026-12-25 23h": {
-      "skipped": true,
-      "scheduledFor": "2026-12-26T02:00:00.000Z"
-    },
     "2026-12-26 09h": {
       "type": "noticia",
       "id": "6b2f7db46a8dfd2bf722e145",
