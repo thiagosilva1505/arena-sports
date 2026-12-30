@@ -423,16 +423,6 @@
       "id": "6b2e928e6a8dfd2bf7d5252f",
       "scheduledFor": "2026-12-26T10:00:00.000Z"
     },
-    "2026-12-25 18h": {
-      "type": "noticia",
-      "id": "6b2ea6b91190b2fe84ac7d9a",
-      "scheduledFor": "2026-12-25T21:00:00.000Z"
-    },
-    "2026-12-25 21h": {
-      "type": "noticia",
-      "id": "6b2ee1b92b0a871074fbaa0d",
-      "scheduledFor": "2026-12-26T00:00:00.000Z"
-    },
     "2026-12-25 23h": {
       "skipped": true,
       "scheduledFor": "2026-12-26T02:00:00.000Z"
@@ -569,6 +559,10 @@
       "type": "noticia",
       "id": "6b341ecc816c717eb74e0f2a",
       "scheduledFor": "2026-12-30T00:00:00.000Z"
+    },
+    "2026-12-29 23h": {
+      "skipped": true,
+      "scheduledFor": "2026-12-30T02:00:00.000Z"
     }
   }
 }
