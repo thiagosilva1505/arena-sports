@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://redir.folha.com.br/redir/online/esporte/rss091/*https://www1.folha.uol.com.br/esporte/2026/12/clubes-e-cbf-lamentam-morte-do-goleiro-diogenes.shtml",
+    "clubes e cbf lamentam morte do goleiro diogenes",
     "https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/noticia/2026/12/30/morre-diogenes-vinicius-goleiro-do-santos-apos-acidente-com-lancha-em-buzios-no-rio-de-janeiro.ghtml",
     "morre diogenes vinicius, goleiro do santos, apos acidente com lancha em buzios, no rio de janeiro",
     "https://redir.folha.com.br/redir/online/esporte/rss091/*https://www1.folha.uol.com.br/esporte/2026/12/pai-de-primeira-viagem-diogenes-goleiro-do-santos-desaparecido-faz-26-anos-na-proxima-semana.shtml",
@@ -121,6 +123,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-30T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b350a031ce30ac4b7ea25f1"
+    },
     {
       "at": "2026-12-30T13:06:21.793Z",
       "type": "personalizado",
@@ -365,15 +372,11 @@
       "at": "2026-12-22T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2aa0a269aa9ffa36afca49"
-    },
-    {
-      "at": "2026-12-22T14:34:12.872Z",
-      "type": "personalizado",
-      "id": "6b2a8a59f3df2518881a9b15"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Clubes e CBF lamentam morte do goleiro Diógenes",
     "Morre Diógenes Vinicius, goleiro do Santos, após acidente com lancha em Búzios, no Rio de Janeiro",
     "Pai de primeira viagem, Diógenes, goleiro do Santos desaparecido, faz 26 anos na próxima semana",
     "Internacional pune quatro jogadores que faltaram reapresentação e discute futuro",
@@ -570,6 +573,11 @@
       "type": "noticia",
       "id": "6b34c3b283506ddadd2ba2b2",
       "scheduledFor": "2026-12-30T12:00:00.000Z"
+    },
+    "2026-12-30 12h": {
+      "type": "noticia",
+      "id": "6b350a031ce30ac4b7ea25f1",
+      "scheduledFor": "2026-12-30T15:00:00.000Z"
     }
   }
 }
