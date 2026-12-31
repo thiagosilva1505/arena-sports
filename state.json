@@ -138,6 +138,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2027-01-01T10:00:00.000Z",
+      "type": "agenda",
+      "id": "6b369f8c2d966fc1e3561a7d"
+    },
+    {
       "at": "2026-12-31T21:00:00.000Z",
       "type": "noticia",
       "id": "6b369aba57624d7ef7534691"
@@ -381,11 +386,6 @@
       "at": "2026-12-24T02:00:00.000Z",
       "type": "classificacao-conferenceleague",
       "id": "6b2c5e7419ced2050a7d0744"
-    },
-    {
-      "at": "2026-12-24T00:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2c3e653503cc1080cbd053"
     }
   ],
   "standingsIndex": 5,
@@ -586,7 +586,7 @@
     },
     "2027-01-01 07h": {
       "type": "agenda",
-      "id": "6b3685d32d966fc1e34945c2",
+      "id": "6b369f8c2d966fc1e3561a7d",
       "scheduledFor": "2027-01-01T10:00:00.000Z"
     },
     "2026-12-31 18h": {
