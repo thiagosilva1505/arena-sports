@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://ge.globo.com/futebol/times/flamengo/noticia/2026/12/31/entenda-por-que-o-flamengo-nao-disputara-a-copinha-em-2027.ghtml",
+    "entenda por que o flamengo nao disputara a copinha em 2027",
     "https://www.terra.com.br/esportes/futebol/mercado-da-bola/vasco-confirma-emprestimo-de-atacante-para-clube-da-serie-a,5d19460be2a0f11c24a6a67cdc0cd357q7xud2by.html",
     "vasco confirma emprestimo de atacante para clube da serie a",
     "https://www.terra.com.br/esportes/palmeiras/abel-ferreira-confirma-favoritismo-e-se-torna-melhor-treinador-das-americas-pela-segunda-vez,42aca517e0ee577415c1499e43ea6b26l40qx42y.html",
@@ -135,6 +137,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-31T21:00:00.000Z",
+      "type": "noticia",
+      "id": "6b369aba57624d7ef7534691"
+    },
     {
       "at": "2027-01-01T10:00:00.000Z",
       "type": "agenda",
@@ -379,15 +386,11 @@
       "at": "2026-12-24T00:00:00.000Z",
       "type": "noticia",
       "id": "6b2c3e653503cc1080cbd053"
-    },
-    {
-      "at": "2026-12-23T21:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2c06419bb41d32ab478545"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Entenda por que o Flamengo não disputará a Copinha em 2027",
     "Vasco confirma empréstimo de atacante para clube da Série A",
     "Abel Ferreira confirma favoritismo e se torna melhor treinador das Américas pela segunda vez",
     "Você sabia? Lucas Barbosa quase jogou no Palmeiras dez anos atrás, mas foi parar em rival",
@@ -590,6 +593,11 @@
       "type": "agenda",
       "id": "6b3685d32d966fc1e34945c2",
       "scheduledFor": "2027-01-01T10:00:00.000Z"
+    },
+    "2026-12-31 18h": {
+      "type": "noticia",
+      "id": "6b369aba57624d7ef7534691",
+      "scheduledFor": "2026-12-31T21:00:00.000Z"
     }
   }
 }
