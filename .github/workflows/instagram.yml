@@ -26,7 +26,7 @@ on:
         type: string
         default: ""
       slot:
-        description: "Trocar o post já agendado neste horário de hoje (ex.: 23h) — opcional"
+        description: "Trocar o post já agendado neste horário de hoje (ex.: 23h; a agenda das 07h já passada troca a de amanhã) — opcional"
         type: string
         default: ""
       dry_run:

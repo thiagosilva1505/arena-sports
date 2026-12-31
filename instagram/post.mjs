@@ -55,8 +55,14 @@ const LEAGUES = [
   { id: 722432, name: "Conference League", tag: "ConferenceLeague", europe: true, table: true, extra: true },
   { id: 52695, name: "Ligue 1", tag: "Ligue1", europe: true, table: true, extra: true },
   { id: 80778, name: "Liga Portugal", tag: "LigaPortugal", europe: true, table: true, extra: true },
-  { id: 262041, name: "Saudi Pro League", tag: "SaudiProLeague", table: true, extra: true }
+  { id: 262041, name: "Saudi Pro League", tag: "SaudiProLeague", table: true, extra: true },
+  { id: 34824, name: "Championship", tag: "Championship", table: false, extra: true }
 ];
+
+// Campeonatos "extra" que entram na agenda de jogos só nestas datas (pedido do Thiago).
+const AGENDA_EXTRAS = {
+  "2027-01-01": ["SaudiProLeague", "Championship"]
+};
 
 // Calendário de classificações das 23h definido pelo Thiago (null = sem post nesse dia).
 // Fora dessas datas vale o rodízio normal (sem os campeonatos "extra").
@@ -76,7 +82,8 @@ const LEAGUE_NAMES = [
   [2486, null, ["uefa champions league", "champions league"]],
   [3337, null, ["uefa europa league", "europa league"]],
   [33973, "england", ["premier league"]], [119924, "spain", ["la liga", "laliga"]],
-  [67162, "germany", ["bundesliga"]], [115669, "italy", ["serie a"]]
+  [67162, "germany", ["bundesliga"]], [115669, "italy", ["serie a"]],
+  [262041, "saudi arabia", ["pro league", "saudi pro league"]], [34824, "england", ["championship"]]
 ];
 
 const BASE_TAGS = "#ArenaSports";
@@ -89,14 +96,15 @@ const normalize = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036
 const LOG = [];
 const log = (...m) => { LOG.push(m.join(" ")); console.log(`[instagram]`, ...m); };
 
-function leagueOf(fixture) {
+function leagueOf(fixture, extras = []) {
+  const allowed = (l) => !l.extra || extras.includes(l.tag);
   const id = Number(fixture.league?.id);
-  const byId = LEAGUES.find((l) => l.id === id && !l.extra);
+  const byId = LEAGUES.find((l) => l.id === id && allowed(l));
   if (byId) return byId;
   const name = normalize(fixture.league?.name);
-  const country = normalize(fixture.league?.country);
+  const country = normalize(fixture.league?.country).replace(/-/g, " ");
   const found = LEAGUE_NAMES.find(([, c, names]) => names.includes(name) && (!c || c === country));
-  return found ? LEAGUES.find((l) => l.id === found[0] && !l.extra) : null;
+  return found ? LEAGUES.find((l) => l.id === found[0] && allowed(l)) : null;
 }
 
 const dateParts = (date = new Date()) => Object.fromEntries(
@@ -136,8 +144,10 @@ function writeState(state) {
 // date: "AAAA-MM-DD" (Brasília); sem data, hoje.
 async function buildAgenda(date) {
   const data = await api(date ? `/api/fixtures?date=${date}` : "/api/fixtures");
+  const today = dateParts();
+  const extras = AGENDA_EXTRAS[date || `${today.year}-${today.month}-${today.day}`] || [];
   const fixtures = (data.response || [])
-    .map((f) => ({ f, league: leagueOf(f) }))
+    .map((f) => ({ f, league: leagueOf(f, extras) }))
     .filter(({ f, league }) => league && f.teams?.home && f.teams?.away && !["PST", "CANC", "ABD"].includes(f.fixture?.status?.short))
     .sort((a, b) => Date.parse(a.f.fixture.date) - Date.parse(b.f.fixture.date));
   if (!fixtures.length) return null;
@@ -573,14 +583,18 @@ async function postNow() {
 }
 
 // Troca o post agendado num horário de hoje (ex.: 23h) por um novo do tipo pedido.
+// A agenda sai na véspera: se o horário de hoje já passou, troca a de amanhã.
 async function replaceSlot(state) {
   const hour = Number(SLOT.replace(/\D/g, ""));
-  const d = dateParts();
+  const slotTime = (d) => Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), hour + 3, 0, 0);
+  let d = dateParts();
+  if (TYPE === "agenda" && slotTime(d) <= Date.now()) d = dateParts(new Date(Date.now() + 86400000));
   const key = slotKey(d, hour);
-  const at = Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day), hour + 3, 0, 0);
+  const at = slotTime(d);
   if (at <= Date.now()) throw new Error(`O horário ${key} já passou.`);
   const old = state.slots?.[key];
-  const post = await buildPost(TYPE, state);
+  const day = `${d.year}-${d.month}-${d.day}`;
+  const post = TYPE === "agenda" ? await buildAgenda(day) : await buildPost(TYPE, state, day);
   if (!post) { log("Nada para publicar."); return; }
   const files = saveFiles(post, new Date(at));
   log(`legenda:\n${post.caption}`);
