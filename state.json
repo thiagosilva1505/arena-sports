@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/futebol/mercado-da-bola/vasco-confirma-emprestimo-de-atacante-para-clube-da-serie-a,5d19460be2a0f11c24a6a67cdc0cd357q7xud2by.html",
+    "vasco confirma emprestimo de atacante para clube da serie a",
     "https://www.terra.com.br/esportes/palmeiras/abel-ferreira-confirma-favoritismo-e-se-torna-melhor-treinador-das-americas-pela-segunda-vez,42aca517e0ee577415c1499e43ea6b26l40qx42y.html",
     "abel ferreira confirma favoritismo e se torna melhor treinador das americas pela segunda vez",
     "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/12/31/voce-sabia-lucas-barbosa-quase-jogou-no-palmeiras-dez-anos-atras-mas-foi-parar-em-rival.ghtml",
@@ -133,6 +135,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-31T18:00:00.000Z",
+      "type": "noticia",
+      "id": "6b3685b3897ea290662a2f9d"
+    },
     {
       "at": "2026-12-31T15:00:00.000Z",
       "type": "noticia",
@@ -377,15 +384,11 @@
       "at": "2026-12-23T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2befc3fa4d14975cb3d704"
-    },
-    {
-      "at": "2026-12-23T15:35:27.248Z",
-      "type": "personalizado",
-      "id": "6b2bea36256d7198d0a8b5bb"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Vasco confirma empréstimo de atacante para clube da Série A",
     "Abel Ferreira confirma favoritismo e se torna melhor treinador das Américas pela segunda vez",
     "Você sabia? Lucas Barbosa quase jogou no Palmeiras dez anos atrás, mas foi parar em rival",
     "Entenda como o Cruzeiro pode ampliar fatia de Arroyo e ganhar mais em futura venda",
@@ -582,6 +585,11 @@
       "type": "noticia",
       "id": "6b365b820ddb17bb3e7176b6",
       "scheduledFor": "2026-12-31T15:00:00.000Z"
+    },
+    "2026-12-31 15h": {
+      "type": "noticia",
+      "id": "6b3685b3897ea290662a2f9d",
+      "scheduledFor": "2026-12-31T18:00:00.000Z"
     }
   }
 }
