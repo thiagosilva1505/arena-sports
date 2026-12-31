@@ -1,0 +1,31 @@
+3 imagem(ns) em preview
+legenda:
+📅 AGENDA DE HOJE • 01/01
+
+🏆 Premier League
+17:00 • Leeds x Everton
+
+🏆 Saudi Pro League
+09:50 • Abha x Al-Fateh SC
+11:00 • NEOM SC x Al-Ahli Saudi
+13:30 • Al-Nassr x Al-Hilal Saudi
+
+🏆 Championship
+09:30 • Millwall x Wolves
+12:00 • Wrexham x Bolton
+12:00 • West Brom x Stoke City
+12:00 • Watford x QPR
+12:00 • Swansea x Charlton
+12:00 • Southampton x Cardiff
+12:00 • Norwich City x Lincoln
+12:00 • Middlesbrough x Preston
+12:00 • Derby x Blackburn
+12:00 • Bristol City x West Ham
+12:00 • Birmingham x Portsmouth FC
+14:30 • Burnley x Sheffield United
+
+⏰ Horários de Brasília
+⚽ Placar ao vivo de todos os jogos no portal — link na bio!
+
+#ArenaSports #futebol #PremierLeague #SaudiProLeague #Championship #agendadojogos
+Modo de teste: substituiria 2027-01-01 07h (agenda).
