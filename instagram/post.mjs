@@ -166,20 +166,29 @@ async function buildAgenda(date) {
   const sections = [...byLeague.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([, s]) => s);
 
   // Pagina: até 9 jogos por imagem (cada campeonato ocupa ~0,6 jogo de espaço no título).
-  const pages = [];
-  let current = [], used = 0;
-  const CAP = 9.2;
-  for (const section of sections) {
-    let rest = [...section.matches];
-    while (rest.length) {
-      const room = Math.floor(CAP - used - 0.6);
-      if (room < 1) { pages.push(current); current = []; used = 0; continue; }
-      const take = rest.splice(0, room);
-      current.push({ league: section.league, matches: take });
-      used += take.length + 0.6;
+  const paginate = (cap) => {
+    const pages = [];
+    let current = [], used = 0;
+    for (const section of sections) {
+      const rest = [...section.matches];
+      while (rest.length) {
+        const room = Math.floor(cap - used - 0.6);
+        if (room < 1) { pages.push(current); current = []; used = 0; continue; }
+        const take = rest.splice(0, room);
+        current.push({ league: section.league, matches: take });
+        used += take.length + 0.6;
+      }
     }
+    if (current.length) pages.push(current);
+    return pages;
+  };
+  // Mesma quantidade de imagens com os jogos bem distribuídos (sem sobrar uma imagem quase vazia).
+  let pages = paginate(9.2);
+  for (let cap = 8.2; cap >= 2.2; cap--) {
+    const tighter = paginate(cap);
+    if (tighter.length > pages.length) break;
+    pages = tighter;
   }
-  if (current.length) pages.push(current);
   const slides = pages.slice(0, 10);
 
   const now = date ? new Date(`${date}T12:00:00-03:00`) : new Date();
