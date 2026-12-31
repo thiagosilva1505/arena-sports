@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/palmeiras/abel-ferreira-confirma-favoritismo-e-se-torna-melhor-treinador-das-americas-pela-segunda-vez,42aca517e0ee577415c1499e43ea6b26l40qx42y.html",
+    "abel ferreira confirma favoritismo e se torna melhor treinador das americas pela segunda vez",
     "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/12/31/voce-sabia-lucas-barbosa-quase-jogou-no-palmeiras-dez-anos-atras-mas-foi-parar-em-rival.ghtml",
     "voce sabia? lucas barbosa quase jogou no palmeiras dez anos atras, mas foi parar em rival",
     "https://ge.globo.com/futebol/times/cruzeiro/noticia/2026/12/30/entenda-como-o-cruzeiro-pode-ampliar-fatia-de-arroyo-e-ganhar-mais-em-futura-venda.ghtml",
@@ -131,6 +133,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2026-12-31T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b365b820ddb17bb3e7176b6"
+    },
     {
       "at": "2026-12-31T12:00:00.000Z",
       "type": "noticia",
@@ -375,15 +382,11 @@
       "at": "2026-12-23T15:35:27.248Z",
       "type": "personalizado",
       "id": "6b2bea36256d7198d0a8b5bb"
-    },
-    {
-      "at": "2026-12-23T15:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2bcf852753ca5a68066a41"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Abel Ferreira confirma favoritismo e se torna melhor treinador das Américas pela segunda vez",
     "Você sabia? Lucas Barbosa quase jogou no Palmeiras dez anos atrás, mas foi parar em rival",
     "Entenda como o Cruzeiro pode ampliar fatia de Arroyo e ganhar mais em futura venda",
     "Dinamarquês do Porto Vitória pode fazer história na Copinha",
@@ -584,6 +587,11 @@
       "type": "noticia",
       "id": "6b361534897ea29066f651d3",
       "scheduledFor": "2026-12-31T12:00:00.000Z"
+    },
+    "2026-12-31 12h": {
+      "type": "noticia",
+      "id": "6b365b820ddb17bb3e7176b6",
+      "scheduledFor": "2026-12-31T15:00:00.000Z"
     }
   }
 }
