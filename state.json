@@ -464,11 +464,6 @@
     "Ex-Corinthians é anunciado como novo técnico do Tigres, do México"
   ],
   "slots": {
-    "2026-12-28 15h": {
-      "type": "noticia",
-      "id": "6b32913426472f34b868fce6",
-      "scheduledFor": "2026-12-28T18:00:00.000Z"
-    },
     "2026-12-29 07h": {
       "type": "agenda",
       "id": "6b32914626472f34b8690cee",
