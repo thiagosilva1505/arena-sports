@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2027/01/01/ex-boca-dois-times-espanha.ghtm",
+    "ex-boca e anunciado por 2 times no mesmo dia e ainda pode jogar por outro",
     "https://www.uol.com.br/esporte/colunas/pvc/2027/01/01/o-pais-do-futebol-espera-a-copa-do-mundo-em-feliz-2027.htm",
     "o pais do futebol espera a copa do mundo em feliz 2027!",
     "https://www.terra.com.br/esportes/botafogo/tiquinho-se-despede-do-botafogo-para-sempre-em-meu-coracao,3d39f6963bc43fa874d1e79aec717fd22znzu7wr.html",
@@ -141,6 +143,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2027-01-01T15:00:00.000Z",
+      "type": "noticia",
+      "id": "6b37acff85d68a419c36e26d"
+    },
     {
       "at": "2027-01-01T12:00:00.000Z",
       "type": "noticia",
@@ -385,15 +392,11 @@
       "at": "2026-12-24T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2d404d61e424a9f8a089dc"
-    },
-    {
-      "at": "2026-12-24T15:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2d20ff19ced2050aba6d17"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Ex-Boca é anunciado por 2 times no mesmo dia e ainda pode jogar por outro",
     "O País do Futebol espera a Copa do Mundo em Feliz 2027!",
     "Tiquinho se despede do Botafogo: \"Para sempre em meu coração\"",
     "Entenda por que o Flamengo não disputará a Copinha em 2027",
@@ -598,6 +601,11 @@
       "type": "noticia",
       "id": "6b3766b8bb0f54f22d52f640",
       "scheduledFor": "2027-01-01T12:00:00.000Z"
+    },
+    "2027-01-01 12h": {
+      "type": "noticia",
+      "id": "6b37acff85d68a419c36e26d",
+      "scheduledFor": "2027-01-01T15:00:00.000Z"
     }
   }
 }
