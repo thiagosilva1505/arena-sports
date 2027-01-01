@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://tenisbrasil.uol.com.br/estreia-de-melo-e-balaji-sera-contra-parceria-sul-americana-em-brisbane.html",
+    "estreia de melo e balaji sera contra parceria sul-americana em brisbane",
     "https://mais.uol.com.br/v/17436171",
     "preparador de goleiros do santos lamenta morte de diogenes: \"acabei de perder um filho\"",
     "https://www.terra.com.br/esportes/santos/neymar-faz-homenagens-a-diogenes-e-vai-ao-velorio-do-goleiro-em-santos,3c4d47fe62a3b42d4a38c3d8ebb174a7715d4ida.html",
@@ -149,6 +151,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2027-01-02T00:00:00.000Z",
+      "type": "noticia",
+      "id": "6b3813e885d68a419c699104"
+    },
     {
       "at": "2027-01-01T21:00:00.000Z",
       "type": "noticia",
@@ -393,15 +400,11 @@
       "at": "2026-12-25T18:00:00.000Z",
       "type": "noticia",
       "id": "6b2e927e73b72b98a4bb245f"
-    },
-    {
-      "at": "2026-12-25T15:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2e72852b0a871074d3e1c3"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Estreia de Melo e Balaji será contra parceria sul-americana em Brisbane",
     "PREPARADOR DE GOLEIROS DO SANTOS LAMENTA MORTE DE DIÓGENES: \"ACABEI DE PERDER UM FILHO\"",
     "Neymar faz homenagens a Diógenes e vai ao velório do goleiro em Santos",
     "Morre Arthur Sales, atacante brasileiro do Mamelodi Sundowns",
@@ -460,8 +463,7 @@
     "Santos anuncia a renovação de Neymar: \"A história continua\"",
     "Botafogo encaminha contratação de Paulo Pezzolano para a temporada 2027",
     "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais",
-    "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão",
-    "Ex-Corinthians é anunciado como novo técnico do Tigres, do México"
+    "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão"
   ],
   "slots": {
     "2026-12-29 07h": {
@@ -609,6 +611,11 @@
       "type": "noticia",
       "id": "6b37f0fb7dc5efb2736005b4",
       "scheduledFor": "2027-01-01T21:00:00.000Z"
+    },
+    "2027-01-01 21h": {
+      "type": "noticia",
+      "id": "6b3813e885d68a419c699104",
+      "scheduledFor": "2027-01-02T00:00:00.000Z"
     }
   }
 }
