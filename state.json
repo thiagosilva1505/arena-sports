@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/santos/neymar-faz-homenagens-a-diogenes-e-vai-ao-velorio-do-goleiro-em-santos,3c4d47fe62a3b42d4a38c3d8ebb174a7715d4ida.html",
+    "neymar faz homenagens a diogenes e vai ao velorio do goleiro em santos",
     "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2027/01/01/morre-arthur-sales-mamelodi-sundowns.ghtm",
     "morre arthur sales, atacante brasileiro do mamelodi sundowns",
     "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2027/01/01/ex-boca-dois-times-espanha.ghtm",
@@ -145,6 +147,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2027-01-01T18:00:00.000Z",
+      "type": "noticia",
+      "id": "6b37d72d392b2fb2d3c9a68e"
+    },
     {
       "at": "2027-01-01T16:33:13.601Z",
       "type": "personalizado",
@@ -389,15 +396,11 @@
       "at": "2026-12-25T00:00:00.000Z",
       "type": "noticia",
       "id": "6b2d8f119b795f9a8dc881b7"
-    },
-    {
-      "at": "2026-12-24T21:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2d55f1780f48bf2a724512"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Neymar faz homenagens a Diógenes e vai ao velório do goleiro em Santos",
     "Morre Arthur Sales, atacante brasileiro do Mamelodi Sundowns",
     "Ex-Boca é anunciado por 2 times no mesmo dia e ainda pode jogar por outro",
     "O País do Futebol espera a Copa do Mundo em Feliz 2027!",
@@ -456,8 +459,7 @@
     "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais",
     "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão",
     "Ex-Corinthians é anunciado como novo técnico do Tigres, do México",
-    "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG",
-    "Prefeito revela possível final da Libertadores no Maracanã"
+    "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG"
   ],
   "slots": {
     "2026-12-28 12h": {
@@ -600,6 +602,11 @@
       "type": "noticia",
       "id": "6b37acff85d68a419c36e26d",
       "scheduledFor": "2027-01-01T15:00:00.000Z"
+    },
+    "2027-01-01 15h": {
+      "type": "noticia",
+      "id": "6b37d72d392b2fb2d3c9a68e",
+      "scheduledFor": "2027-01-01T18:00:00.000Z"
     }
   }
 }
