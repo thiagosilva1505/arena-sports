@@ -144,6 +144,11 @@
   ],
   "lastPosts": [
     {
+      "at": "2027-01-01T16:33:13.601Z",
+      "type": "personalizado",
+      "id": "6b37d53f7dc5efb273510a0d"
+    },
+    {
       "at": "2027-01-01T15:00:00.000Z",
       "type": "noticia",
       "id": "6b37acff85d68a419c36e26d"
@@ -387,11 +392,6 @@
       "at": "2026-12-24T21:00:00.000Z",
       "type": "noticia",
       "id": "6b2d55f1780f48bf2a724512"
-    },
-    {
-      "at": "2026-12-24T18:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2d404d61e424a9f8a089dc"
     }
   ],
   "standingsIndex": 5,
