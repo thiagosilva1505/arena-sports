@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://mais.uol.com.br/v/17436171",
+    "preparador de goleiros do santos lamenta morte de diogenes: \"acabei de perder um filho\"",
     "https://www.terra.com.br/esportes/santos/neymar-faz-homenagens-a-diogenes-e-vai-ao-velorio-do-goleiro-em-santos,3c4d47fe62a3b42d4a38c3d8ebb174a7715d4ida.html",
     "neymar faz homenagens a diogenes e vai ao velorio do goleiro em santos",
     "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2027/01/01/morre-arthur-sales-mamelodi-sundowns.ghtm",
@@ -147,6 +149,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2027-01-01T21:00:00.000Z",
+      "type": "noticia",
+      "id": "6b37f0fb7dc5efb2736005b4"
+    },
     {
       "at": "2027-01-02T10:00:00.000Z",
       "type": "agenda",
@@ -391,15 +398,11 @@
       "at": "2026-12-25T15:00:00.000Z",
       "type": "noticia",
       "id": "6b2e72852b0a871074d3e1c3"
-    },
-    {
-      "at": "2026-12-25T12:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2e2c329150bd720a2b7cef"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "PREPARADOR DE GOLEIROS DO SANTOS LAMENTA MORTE DE DIÓGENES: \"ACABEI DE PERDER UM FILHO\"",
     "Neymar faz homenagens a Diógenes e vai ao velório do goleiro em Santos",
     "Morre Arthur Sales, atacante brasileiro do Mamelodi Sundowns",
     "Ex-Boca é anunciado por 2 times no mesmo dia e ainda pode jogar por outro",
@@ -458,8 +461,7 @@
     "Botafogo encaminha contratação de Paulo Pezzolano para a temporada 2027",
     "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais",
     "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão",
-    "Ex-Corinthians é anunciado como novo técnico do Tigres, do México",
-    "Do Grupo City ao Bahia: quem é Cadu Santoro, acertado para assumir o futebol do Atlético-MG"
+    "Ex-Corinthians é anunciado como novo técnico do Tigres, do México"
   ],
   "slots": {
     "2026-12-28 15h": {
@@ -607,6 +609,11 @@
       "type": "agenda",
       "id": "6b37d74f57624d7ef7d66610",
       "scheduledFor": "2027-01-02T10:00:00.000Z"
+    },
+    "2027-01-01 18h": {
+      "type": "noticia",
+      "id": "6b37f0fb7dc5efb2736005b4",
+      "scheduledFor": "2027-01-01T21:00:00.000Z"
     }
   }
 }
