@@ -5,6 +5,8 @@
     "channelName": "portalarenasports"
   },
   "postedNews": [
+    "https://www.terra.com.br/esportes/futebol/copa-sao-paulo/copinha-2027-reune-11-clubes-estreantes-e-amplia-sedes-na-capital-paulista,720c8246e29430745deb67e66e0c6d64os2up8d6.html",
+    "copinha 2027 reune 11 clubes estreantes e amplia sedes na capital paulista",
     "https://tenisbrasil.uol.com.br/estreia-de-melo-e-balaji-sera-contra-parceria-sul-americana-em-brisbane.html",
     "estreia de melo e balaji sera contra parceria sul-americana em brisbane",
     "https://mais.uol.com.br/v/17436171",
@@ -151,6 +153,11 @@
     "lorena projeta copa do mundo no brasil e declara amor ao gremio: \"pretendo um dia voltar\" - ge"
   ],
   "lastPosts": [
+    {
+      "at": "2027-01-02T12:00:00.000Z",
+      "type": "noticia",
+      "id": "6b38b82e6f411e80c7f24bd4"
+    },
     {
       "at": "2027-01-02T00:00:00.000Z",
       "type": "noticia",
@@ -395,15 +402,11 @@
       "at": "2026-12-26T10:00:00.000Z",
       "type": "agenda",
       "id": "6b2e928e6a8dfd2bf7d5252f"
-    },
-    {
-      "at": "2026-12-25T18:00:00.000Z",
-      "type": "noticia",
-      "id": "6b2e927e73b72b98a4bb245f"
     }
   ],
   "standingsIndex": 5,
   "postedTitles": [
+    "Copinha 2027 reúne 11 clubes estreantes e amplia sedes na capital paulista",
     "Estreia de Melo e Balaji será contra parceria sul-americana em Brisbane",
     "PREPARADOR DE GOLEIROS DO SANTOS LAMENTA MORTE DE DIÓGENES: \"ACABEI DE PERDER UM FILHO\"",
     "Neymar faz homenagens a Diógenes e vai ao velório do goleiro em Santos",
@@ -462,8 +465,7 @@
     "Guanaes se reúne com Cícero Souza pela primeira vez no CT do São Paulo",
     "Santos anuncia a renovação de Neymar: \"A história continua\"",
     "Botafogo encaminha contratação de Paulo Pezzolano para a temporada 2027",
-    "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais",
-    "Presidente eleito do Corinthians quer venda de naming rights da Arena por mais de R$ 1 bilhão"
+    "Internacional tem mais nove saídas do elenco em meio à reformulação; saiba quais"
   ],
   "slots": {
     "2026-12-29 07h": {
@@ -610,6 +612,11 @@
     "2027-01-01 23h": {
       "skipped": true,
       "scheduledFor": "2027-01-02T02:00:00.000Z"
+    },
+    "2027-01-02 09h": {
+      "type": "noticia",
+      "id": "6b38b82e6f411e80c7f24bd4",
+      "scheduledFor": "2027-01-02T12:00:00.000Z"
     }
   }
 }
