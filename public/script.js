@@ -1451,6 +1451,9 @@ async function loadTopPlayers(leagueId, season) {
   }
 }
 
+// Temporada usada nas classificações, copas, mata-mata e artilheiros.
+const STANDINGS_SEASON = 2026;
+
 async function loadStandings(options) {
   if (!standingsBody || !leagueSelect) return;
   const fromCache = options?.fromCache === true;
@@ -1459,9 +1462,9 @@ async function loadStandings(options) {
   const leagueId = leagueSelect.value;
   let highlightlyLeagueId = HIGHLIGHTLY_LEAGUE_IDS[leagueId];
 
-  // Season IDs follow their starting year; deriving them avoids the table
-  // silently staying on a stale season after the calendar rolls over.
-  const currentSeason = new Date().getFullYear();
+  // Temporada fixa por enquanto (2026 e 2026–27), mesmo depois da virada do ano.
+  // Para avançar, troque STANDINGS_SEASON lá em cima.
+  const currentSeason = STANDINGS_SEASON;
   const seasonHighlightly = currentSeason;
 
   const seasonLabel = LEAGUES_SEASON_2026.has(leagueId)
